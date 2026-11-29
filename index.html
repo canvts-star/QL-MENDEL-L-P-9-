@@ -203,6 +203,9 @@
                   onchange="saveStudentProfile()"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none font-semibold text-sm text-slate-800 transition"
                 />
+              </div>
+            </div>
+
             <!-- Bộ chọn giọng MC -->
             <div class="mb-2.5">
               <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-900 mb-1">
@@ -2338,9 +2341,10 @@
 
     function populateMaleVoiceOptions() {
       const selectEl = document.getElementById("mc-voice-select");
-      if (!selectEl) return;
+      const headerSelectEl = document.getElementById("header-voice-select");
+      if (!selectEl && !headerSelectEl) return;
 
-      const currentVal = state.selectedVoiceId || selectEl.value || "gemini:Orus";
+      const currentVal = state.selectedVoiceId || (selectEl && selectEl.value) || (headerSelectEl && headerSelectEl.value) || "gemini:Orus";
       const allVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
       const viVoices = allVoices.filter(v =>
         v.lang.toLowerCase().includes("vi") ||
@@ -2364,52 +2368,71 @@
 
       selectedMaleVoice = bestBrowserMale;
 
-      selectEl.innerHTML = "";
-      const builtInMaleVoices = [
+      const builtInVoices = [
         { val: "gemini:Orus", label: "🎙️ MC Nam Trầm Ấm - Orus (Giọng nam chuẩn)" },
         { val: "gemini:Charon", label: "🎙️ MC Nam Ấm Áp - Charon (Giọng nam tự nhiên)" },
-        { val: "gemini:Fenrir", label: "🎙️ MC Nam Sôi Nổi - Fenrir (Giọng nam truyền cảm)" }
+        { val: "gemini:Fenrir", label: "🎙️ MC Nam Sôi Nổi - Fenrir (Giọng nam truyền cảm)" },
+        { val: "gemini:Puck", label: "🎙️ MC Nam Trẻ Trung - Puck (Giọng nam năng động)" },
+        { val: "gemini:Aoede", label: "🎙️ MC Nữ Dịu Dàng - Aoede (Giọng nữ truyền cảm)" },
+        { val: "gemini:Kore", label: "🎙️ MC Nữ Trong Trẻo - Kore (Giọng nữ sáng rõ)" }
       ];
 
-      builtInMaleVoices.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item.val;
-        opt.textContent = item.label;
-        selectEl.appendChild(opt);
+      [selectEl, headerSelectEl].forEach(el => {
+        if (!el) return;
+        el.innerHTML = "";
+        builtInVoices.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.val;
+          opt.textContent = item.label;
+          el.appendChild(opt);
+        });
+
+        maleBrowserVoices.forEach((v, idx) => {
+          const opt = document.createElement("option");
+          opt.value = `browser:${idx}`;
+          opt.textContent = `🖥️ Giọng Hệ Thống (${v.name})`;
+          el.appendChild(opt);
+        });
+
+        const hasSaved = Array.from(el.options).some(o => o.value === currentVal);
+        el.value = hasSaved ? currentVal : "gemini:Orus";
       });
 
-      maleBrowserVoices.forEach((v, idx) => {
-        const opt = document.createElement("option");
-        opt.value = `browser:${idx}`;
-        opt.textContent = `🖥️ Giọng Nam Hệ Thống (${v.name})`;
-        selectEl.appendChild(opt);
-      });
-
-      const hasSaved = Array.from(selectEl.options).some(o => o.value === currentVal);
-      if (hasSaved) {
-        selectEl.value = currentVal;
-        state.selectedVoiceId = currentVal;
-      } else {
-        selectEl.value = "gemini:Orus";
-        state.selectedVoiceId = "gemini:Orus";
-      }
-
+      state.selectedVoiceId = (selectEl && selectEl.value) || (headerSelectEl && headerSelectEl.value) || "gemini:Orus";
       updateVoiceHintLabel();
     }
 
     function updateVoiceHintLabel() {
       const hint = document.getElementById("voice-engine-hint");
       if (!hint) return;
-      const isGemini = (state.selectedVoiceId || "").startsWith("gemini:");
-      hint.textContent = isGemini
-        ? `Giọng nam AI trầm ấm • Tốc độ ${state.voiceSpeed}x`
-        : `Giọng nam hệ thống • Tốc độ ${state.voiceSpeed}x`;
+      const vid = state.selectedVoiceId || "gemini:Orus";
+      const isFemale = vid.includes("Aoede") || vid.includes("Kore");
+      const isGemini = vid.startsWith("gemini:");
+      if (isGemini) {
+        hint.textContent = isFemale
+          ? `Giọng nữ AI truyền cảm • Tốc độ ${state.voiceSpeed}x`
+          : `Giọng nam AI trầm ấm • Tốc độ ${state.voiceSpeed}x`;
+      } else {
+        hint.textContent = `Giọng hệ thống • Tốc độ ${state.voiceSpeed}x`;
+      }
     }
 
     function onVoiceSelectChange() {
       const selectEl = document.getElementById("mc-voice-select");
+      const headerSelectEl = document.getElementById("header-voice-select");
       if (!selectEl) return;
       state.selectedVoiceId = selectEl.value;
+      if (headerSelectEl) headerSelectEl.value = selectEl.value;
+      saveStudentProfile();
+      updateVoiceHintLabel();
+    }
+
+    function onHeaderVoiceSelectChange() {
+      const selectEl = document.getElementById("mc-voice-select");
+      const headerSelectEl = document.getElementById("header-voice-select");
+      if (!headerSelectEl) return;
+      state.selectedVoiceId = headerSelectEl.value;
+      if (selectEl) selectEl.value = headerSelectEl.value;
       saveStudentProfile();
       updateVoiceHintLabel();
     }
@@ -2549,8 +2572,10 @@
     async function speakWithGeminiMaleTTS(cleanedText, voiceName, token) {
       const apiKey = "";
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
-      const promptText = `Đọc bằng giọng nam Việt Nam trầm ấm, truyền cảm, rõ ràng như MC chương trình khoa học: ${cleanedText}`;
-
+      const isFemaleVoice = voiceName === "Aoede" || voiceName === "Kore";
+      const promptText = isFemaleVoice
+        ? `Đọc bằng giọng nữ Việt Nam dịu dàng, truyền cảm, rõ ràng như MC chương trình khoa học: ${cleanedText}`
+        : `Đọc bằng giọng nam Việt Nam trầm ấm, truyền cảm, rõ ràng như MC chương trình khoa học: ${cleanedText}`;
       const payload = {
         contents: [{
           parts: [{ text: promptText }]
