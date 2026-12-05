@@ -1,3 +1,8 @@
+
+
+
+HTML icon
+On_Tap_Sinh_Hoc_9_Hoan_Thien
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -5,6 +10,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ôn tập Sinh học 9 (KHTN 9) - Kết nối tri thức với cuộc sống</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Thư viện tạo file Word (.docx) chuẩn OpenXML -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <!-- Firebase SDK (Compat v10) cho đồng bộ đám mây tùy chọn -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -81,7 +91,7 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- Thanh điều hướng trên cùng -->
-  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 cursor-pointer" onclick="returnHome()">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow-md animate-dna">
@@ -92,45 +102,50 @@
             ÔN TẬP SINH HỌC 9 (KHTN 9)
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
-            KHTN 9 • Kết nối tri thức với cuộc sống • Chương XI
+            Kết nối tri thức với cuộc sống • Chương XI & XII
           </p>
         </div>
       </div>
 
-      <!-- Bộ điều khiển giọng MC nam & âm thanh -->
+      <!-- Bộ điều khiển giọng MC, Tự động đọc, Âm thanh & Đám mây -->
       <div class="flex flex-wrap items-center gap-2">
-        <div id="voice-indicator" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+        <div id="voice-indicator" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
           <div class="flex items-end gap-0.5 h-3.5" id="voice-bars">
             <span class="sound-bar"></span>
             <span class="sound-bar"></span>
             <span class="sound-bar"></span>
             <span class="sound-bar"></span>
           </div>
-          <span id="voice-status-text">MC Nam sẵn sàng</span>
+          <span id="voice-status-text">MC sẵn sàng</span>
         </div>
 
         <select
           id="header-voice-select"
           onchange="onHeaderVoiceSelectChange()"
           title="Đổi nhanh giọng đọc MC"
-          class="max-w-[165px] sm:max-w-[215px] px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold outline-none focus:border-emerald-500 truncate"
+          class="max-w-[155px] sm:max-w-[205px] px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold outline-none focus:border-emerald-500 truncate"
         >
-          <option value="gemini:Orus">🎙️ MC Nam Trầm (Orus)</option>
-          <option value="gemini:Charon">🎙️ MC Nam Ấm Áp (Charon)</option>
-          <option value="gemini:Fenrir">🎙️ MC Nam Sôi Nổi (Fenrir)</option>
-          <option value="gemini:Puck">🎙️ MC Nam Trẻ Trung (Puck)</option>
-          <option value="gemini:Aoede">🎙️ MC Nữ Dịu Dàng (Aoede)</option>
-          <option value="gemini:Kore">🎙️ MC Nữ Trong Trẻo (Kore)</option>
+          <option value="browser:auto-male">🎙️ MC Nam Hệ Thống</option>
         </select>
 
         <button
           id="btn-toggle-voice"
           onclick="toggleVoice()"
-          title="Bật/tắt giọng MC nam"
+          title="Bật/tắt giọng MC"
           class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"
         >
           <span id="voice-icon">🎙️</span>
-          <span id="voice-btn-label">Giọng MC: Bật</span>
+          <span id="voice-btn-label">MC: Bật</span>
+        </button>
+
+        <button
+          id="btn-auto-read"
+          onclick="toggleAutoRead()"
+          title="Tự động đọc câu hỏi khi chuyển câu mới"
+          class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1"
+        >
+          <span id="auto-read-icon">📖</span>
+          <span class="hidden sm:inline" id="auto-read-label">Tự đọc đề: Tắt</span>
         </button>
 
         <button
@@ -146,14 +161,105 @@
           id="btn-toggle-sfx"
           onclick="toggleSfx()"
           title="Bật/tắt hiệu ứng âm thanh"
-          class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5"
+          class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1"
         >
           <span id="sfx-icon">🔔</span>
-          <span class="hidden sm:inline" id="sfx-btn-label">Hiệu ứng: Bật</span>
+          <span class="hidden lg:inline" id="sfx-btn-label">Âm thanh</span>
+        </button>
+
+        <button
+          onclick="openCloudModal()"
+          title="Cấu hình đồng bộ điểm trực tuyến Firebase & Bảng xếp hạng lớp"
+          class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+        >
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span>☁️ Lớp học</span>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- MODAL CẤU HÌNH FIREBASE & BẢNG ĐIỂM LỚP TRỰC TUYẾN -->
+  <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto animate-pop">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">☁️</div>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Đồng Bộ Kết Quả Lớp Học (Firebase)</h3>
+            <p class="text-xs text-slate-500">Thu bài tự động từ thiết bị học sinh & xem bảng xếp hạng trực tiếp</p>
+          </div>
+        </div>
+        <button onclick="closeCloudModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 text-xs text-sky-900 space-y-1.5">
+          <div class="font-extrabold">📌 Hướng dẫn kết nối nhanh cho Giáo viên:</div>
+          <p>1. Dán đường dẫn <strong>Firebase Realtime Database URL</strong> của thầy (ví dụ: <code class="bg-white px-1.5 py-0.5 rounded border">https://ten-du-an-default-rtdb.firebaseio.com</code>) và nhập <strong>Mã lớp / Phòng thi</strong>.</p>
+          <p>2. Nhấn <strong>Kết nối & Đồng bộ</strong>. Khi học sinh nộp bài, điểm sẽ tự động đẩy lên hệ thống theo thời gian thực.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Database URL</label>
+            <input id="firebase-db-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:border-sky-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mã phòng / Lớp</label>
+            <input id="firebase-room-code" type="text" placeholder="VD: KHTN9_2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:border-sky-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="cloud-conn-msg" class="text-xs font-bold text-slate-500">Trạng thái: Đang lưu cục bộ trên máy</div>
+          <div class="flex items-center gap-2">
+            <button onclick="disconnectFirebase()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Ngắt kết nối</button>
+            <button onclick="connectFirebase()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">🔗 Kết nối & Đồng bộ</button>
+          </div>
+        </div>
+
+        <!-- Bảng điểm trực tuyến của lớp -->
+        <div id="cloud-leaderboard-section" class="hidden pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-black text-slate-900">🏆 Bảng điểm trực tuyến phòng: <span id="active-room-label" class="text-sky-700"></span></h4>
+            <button onclick="refreshCloudRecords()" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100">🔄 Làm mới</button>
+          </div>
+          <div class="max-h-60 overflow-y-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 font-extrabold border-b">
+                <tr>
+                  <th class="p-2.5">Học sinh</th>
+                  <th class="p-2.5">Chuyên đề</th>
+                  <th class="p-2.5">Điểm</th>
+                  <th class="p-2.5">Thời gian</th>
+                </tr>
+              </thead>
+              <tbody id="cloud-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TÓM TẮT LÝ THUYẾT TRỌNG TÂM -->
+  <div id="theory-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-emerald-100 max-h-[88vh] overflow-y-auto animate-pop">
+      <div class="flex items-start justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+        <div>
+          <span id="theory-modal-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Tóm tắt kiến thức</span>
+          <h3 id="theory-modal-title" class="text-xl font-black text-slate-900 mt-2">Tiêu đề chuyên đề</h3>
+        </div>
+        <button onclick="closeTheoryModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold shrink-0">✕</button>
+      </div>
+      <div id="theory-modal-body" class="space-y-4 text-sm text-slate-700 leading-relaxed"></div>
+      <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end gap-2.5">
+        <button onclick="closeTheoryModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Đóng lại</button>
+        <button id="theory-modal-start-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">🚀 Bắt đầu luyện tập ngay</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Vùng nội dung chính -->
   <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
@@ -166,18 +272,23 @@
           <div class="max-w-2xl">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-3">
               <span>🌱</span>
-              <span>ÔN TẬP SINH HỌC 9 (KHTN 9) • CHƯƠNG XI</span>
+              <span>KHTN 9 • KẾT NỐI TRI THỨC VỚI CUỘC SỐNG • CHƯƠNG XI & XII</span>
             </div>
 
             <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight mb-2">
               Ôn Tập <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">Sinh Học 9 (KHTN 9)</span>
             </h2>
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Hệ thống luyện tập tương tác toàn diện Chương XI (SGK KHTN 9 - Kết nối tri thức với cuộc sống). Chọn chuyên đề bên dưới để luyện tập cùng MC nam trầm ấm, lưu lịch sử điểm số hoặc tải đề Word (.docx).
+              Hệ thống ôn tập toàn diện từ <strong>Chương XI (Di truyền học phân tử & Mendel)</strong> đến <strong>Chương XII (Nhiễm sắc thể & Di truyền học người)</strong> với 125 câu hỏi chuẩn SGK, tóm tắt lý thuyết, luyện lại câu sai và xuất đề Word (.docx) chuẩn.
             </p>
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500 font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100">⌨️ Phím tắt: 1-4 / A-D chọn đáp án</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100">↵ Enter sang câu tiếp</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100">📄 Xuất file .docx chuẩn OpenXML</span>
+            </div>
           </div>
 
-          <!-- Ô nhập thông tin học sinh & cấu hình giọng nam -->
+          <!-- Ô nhập thông tin học sinh & cấu hình giọng MC -->
           <div class="bg-gradient-to-br from-emerald-50/90 to-teal-50/70 rounded-2xl p-4 sm:p-5 border border-emerald-200/80 lg:w-96 shrink-0">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
               <div class="sm:col-span-2">
@@ -206,28 +317,23 @@
               </div>
             </div>
 
-            <!-- Bộ chọn giọng MC -->
+            <!-- Bộ chọn giọng MC (Ưu tiên Web Speech không độ trễ) -->
             <div class="mb-2.5">
               <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-900 mb-1">
-                🎙️ Chọn giọng đọc MC
+                🎙️ Giọng đọc MC (Phản hồi tức thì)
               </label>
               <select
                 id="mc-voice-select"
                 onchange="onVoiceSelectChange()"
                 class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-800 outline-none focus:border-emerald-500"
               >
-                <option value="gemini:Orus">MC Nam Trầm Ấm - Orus (Giọng nam chuẩn)</option>
-                <option value="gemini:Charon">MC Nam Ấm Áp - Charon (Giọng nam tự nhiên)</option>
-                <option value="gemini:Fenrir">MC Nam Sôi Nổi - Fenrir (Giọng nam truyền cảm)</option>
-                <option value="gemini:Puck">MC Nam Trẻ Trung - Puck (Giọng nam năng động)</option>
-                <option value="gemini:Aoede">MC Nữ Dịu Dàng - Aoede (Giọng nữ truyền cảm)</option>
-                <option value="gemini:Kore">MC Nữ Trong Trẻo - Kore (Giọng nữ sáng rõ)</option>
+                <option value="browser:auto-male">🎙️ MC Nam Trầm Ấm (Tự động chọn giọng Việt)</option>
               </select>
             </div>
 
             <div class="flex items-center justify-between gap-2">
               <span id="voice-engine-hint" class="text-[11px] text-emerald-800 font-semibold truncate">
-                Âm sắc nam trầm • Tốc độ 1.0x
+                Phản hồi tức thì • Tốc độ 1.0x
               </span>
               <button
                 onclick="testMcVoice()"
@@ -239,16 +345,20 @@
           </div>
         </div>
 
-        <!-- Lưới 5 Thẻ Chuyên Đề Ôn Tập -->
+        <!-- Lưới 6 Thẻ Chuyên Đề Ôn Tập -->
         <div class="mt-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
               <span>📚</span>
               <span>Chọn thẻ chuyên đề ôn tập (KHTN 9)</span>
             </h3>
-            <span class="text-xs font-semibold text-slate-500">
-              Bấm <strong class="text-emerald-700">Luyện tập</strong> để vào game hoặc <strong class="text-blue-700">Xuất .docx</strong> để tải đề Word
-            </span>
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <span>Chế độ mặc định:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-800 font-bold">
+                <input id="chk-timed-exam" type="checkbox" class="accent-emerald-600 rounded" />
+                <span>⏱️ Thi thử giới hạn 45 giây/câu</span>
+              </label>
+            </div>
           </div>
 
           <div id="deck-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -269,10 +379,17 @@
               </p>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span id="total-attempts-badge" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
                 Tổng lượt làm: 0
               </span>
+              <button
+                id="btn-export-csv"
+                onclick="exportHistoryToCsv()"
+                class="hidden px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition"
+              >
+                📥 Xuất bảng điểm (.csv)
+              </button>
               <button
                 id="btn-clear-history"
                 onclick="confirmClearHistory()"
@@ -348,7 +465,7 @@
         <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base font-bold shrink-0">⏱️</div>
           <div>
-            <div class="text-[11px] font-bold text-slate-400 uppercase">Thời gian</div>
+            <div id="hud-timer-label" class="text-[11px] font-bold text-slate-400 uppercase">Thời gian</div>
             <div id="hud-timer" class="text-base font-black text-sky-600">00:00</div>
           </div>
         </div>
@@ -378,7 +495,7 @@
             <button
               onclick="readCurrentQuestion()"
               class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5"
-              title="Đọc lại đề bài"
+              title="Đọc lại đề bài (Phím R)"
             >
               <span>🗣️</span>
               <span>Đọc đề</span>
@@ -453,7 +570,7 @@
       </div>
     </section>
 
-    <!-- MÀN HÌNH 3: TỔNG KẾT KẾT QUẢ & 2 TÙY CHỌN LÀM LẠI -->
+    <!-- MÀN HÌNH 3: TỔNG KẾT KẾT QUẢ & TÙY CHỌN LÀM LẠI -->
     <section id="screen-result" class="hidden animate-pop">
       <div class="bg-white rounded-3xl shadow-xl shadow-emerald-900/5 border border-emerald-100 p-6 sm:p-10 text-center max-w-4xl mx-auto">
         <div id="result-trophy" class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl shadow-lg shadow-amber-500/30 animate-dna">
@@ -502,33 +619,42 @@
             🎙️
           </div>
           <div>
-            <div class="text-xs font-extrabold uppercase text-emerald-700 mb-1">Lời nhận xét từ MC Nam</div>
+            <div class="text-xs font-extrabold uppercase text-emerald-700 mb-1">Lời nhận xét từ MC</div>
             <p id="res-mc-comment" class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
               Chúc mừng bạn đã hoàn thành trọn vẹn bài ôn tập!
             </p>
           </div>
         </div>
 
-        <!-- Khu vực 2 TÙY CHỌN LÀM LẠI & Xuất file -->
+        <!-- Khu vực 3 TÙY CHỌN LÀM LẠI -->
         <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-4 sm:p-5 mb-6">
           <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-3">
-            🔄 Tùy chọn làm lại thẻ chuyên đề này
+            🔄 Tùy chọn luyện tập tiếp theo
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button
+              id="btn-retry-wrong"
+              onclick="retryWrongQuestionsOnly()"
+              class="hidden px-4 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-md transition flex flex-col items-center justify-center gap-0.5"
+            >
+              <span class="flex items-center gap-1.5"><span>🎯</span> <span id="btn-retry-wrong-label">Luyện lại câu sai</span></span>
+              <span class="text-[11px] font-semibold text-rose-100">Ôn tập trúng điểm yếu vừa mắc</span>
+            </button>
+
             <button
               onclick="retrySameOrder()"
-              class="px-5 py-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-400 font-extrabold text-sm shadow-sm transition flex flex-col items-center justify-center gap-0.5"
+              class="px-4 py-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-400 font-extrabold text-sm shadow-sm transition flex flex-col items-center justify-center gap-0.5"
             >
-              <span class="flex items-center gap-1.5"><span>📌</span> <span>Làm lại (Giữ nguyên thứ tự)</span></span>
-              <span class="text-[11px] font-semibold text-emerald-700">Giữ nguyên vị trí câu hỏi & đáp án A, B, C, D</span>
+              <span class="flex items-center gap-1.5"><span>📌</span> <span>Làm lại (Giữ thứ tự)</span></span>
+              <span class="text-[11px] font-semibold text-emerald-700">Giữ nguyên câu hỏi & A, B, C, D</span>
             </button>
 
             <button
               onclick="retryShuffledOrder()"
-              class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition flex flex-col items-center justify-center gap-0.5"
+              class="px-4 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition flex flex-col items-center justify-center gap-0.5"
             >
-              <span class="flex items-center gap-1.5"><span>🔀</span> <span>Làm lại (Trộn câu hỏi & đáp án)</span></span>
-              <span class="text-[11px] font-semibold text-emerald-100">Đảo ngẫu nhiên thứ tự câu hỏi & 4 phương án</span>
+              <span class="flex items-center gap-1.5"><span>🔀</span> <span>Làm lại (Trộn đề)</span></span>
+              <span class="text-[11px] font-semibold text-emerald-100">Đảo ngẫu nhiên câu & đáp án</span>
             </button>
           </div>
         </div>
@@ -540,7 +666,7 @@
             class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
           >
             <span>📄</span>
-            <span>Xuất đề thẻ này (.docx)</span>
+            <span>Xuất đề chuẩn Word (.docx)</span>
           </button>
 
           <button
@@ -554,9 +680,15 @@
 
         <!-- Xem lại chi tiết các câu vừa làm -->
         <div class="text-left">
-          <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
-            Xem lại chi tiết từng câu hỏi vừa làm
-          </h4>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-500">
+              Xem lại chi tiết từng câu hỏi vừa làm
+            </h4>
+            <div class="flex items-center gap-1.5 text-xs font-bold">
+              <button onclick="filterReviewList('all')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800">Tất cả</button>
+              <button onclick="filterReviewList('wrong')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">Chỉ câu sai</button>
+            </div>
+          </div>
           <div id="review-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
             <!-- Render bằng JS -->
           </div>
@@ -568,7 +700,7 @@
 
   <script>
     // =========================================================================
-    // 1. NGÂN HÀNG 100 CÂU HỎI CHUẨN SGK KHTN 9 - KẾT NỐI TRI THỨC (CHƯƠNG XI)
+    // 1. NGÂN HÀNG 125 CÂU HỎI CHUẨN SGK KHTN 9 - KẾT NỐI TRI THỨC (CHƯƠNG XI & XII)
     // =========================================================================
 
     // BỘ 1: BÀI 36 & BÀI 37 - KHÁI QUÁT VỀ DI TRUYỀN HỌC & QUY LUẬT MENDEL (25 CÂU)
@@ -1987,11 +2119,508 @@
       }
     ];
 
-    // DANH SÁCH 5 THẺ CHUYÊN ĐỀ ÔN TẬP
+    // BỘ 5: THẺ 4 - CHƯƠNG XII: NHIỄM SẮC THỂ & DI TRUYỀN HỌC NGƯỜI (BÀI 42 → 46) (25 CÂU)
+    const QUESTIONS_CHROMOSOME_HUMAN = [
+      {
+        id: "C1",
+        type: "Lý thuyết • Bài 42",
+        topic: "Cấu trúc nhiễm sắc thể",
+        question: "Ở sinh vật nhân thực, nhiễm sắc thể (NST) được cấu tạo chủ yếu từ hai thành phần nào?",
+        options: [
+          "Phân tử DNA và protein loại histone.",
+          "Phân tử mRNA và lipid màng.",
+          "Chuỗi cellulose và các phân tử glucose.",
+          "Các đơn phân amino acid và acid béo."
+        ],
+        correct: 0,
+        explanation: "Theo Bài 42 (SGK KHTN 9 - Kết nối tri thức), NST ở sinh vật nhân thực được cấu tạo từ DNA và protein (chủ yếu là protein histone)."
+      },
+      {
+        id: "C2",
+        type: "Lý thuyết • Bài 42",
+        topic: "Bộ nhiễm sắc thể đặc trưng",
+        question: "Trong tế bào sinh dưỡng (tế bào soma) bình thường của loài sinh sản hữu tính, bộ nhiễm sắc thể tồn tại như thế nào?",
+        options: [
+          "Tồn tại thành từng cặp tương đồng (bộ lưỡng bội 2n), mỗi cặp gồm 1 NST có nguồn gốc từ bố và 1 NST có nguồn gốc từ mẹ.",
+          "Chỉ tồn tại một chiếc duy nhất ở mỗi cặp (bộ đơn bội n).",
+          "Tất cả các NST dính liền thành một vòng tròn khép kín.",
+          "Số lượng NST thay đổi liên tục qua từng bữa ăn của sinh vật."
+        ],
+        correct: 0,
+        explanation: "Tế bào sinh dưỡng mang bộ NST lưỡng bội (2n) gồm các cặp NST tương đồng giống nhau về hình thái, kích thước và trình tự các locus gene."
+      },
+      {
+        id: "C3",
+        type: "Lý thuyết • Bài 42",
+        topic: "Đột biến cấu trúc NST",
+        question: "Bốn dạng đột biến cấu trúc nhiễm sắc thể cơ bản gồm:",
+        options: [
+          "Mất đoạn, lặp đoạn, đảo đoạn và chuyển đoạn.",
+          "Thể không, thể một, thể ba và thể bốn.",
+          "Tam bội, tứ bội, ngũ bội và lục bội.",
+          "Thêm cặp nucleotide, mất cặp nucleotide và thay thế cặp nucleotide."
+        ],
+        correct: 0,
+        explanation: "Đột biến cấu trúc NST làm thay đổi hình dạng và cấu trúc NST gồm 4 dạng: mất đoạn, lặp đoạn, đảo đoạn và chuyển đoạn."
+      },
+      {
+        id: "C4",
+        type: "Lý thuyết • Bài 42",
+        topic: "Đột biến số lượng NST",
+        question: "Hội chứng Down ở người (trẻ chậm phát triển trí tuệ, cổ ngắn, mắt một mí, lưỡi dày) là hậu quả của dạng đột biến nào?",
+        options: [
+          "Thể ba nhiễm (có 3 nhiễm sắc thể số 21, bộ NST 2n + 1 = 47).",
+          "Thể một nhiễm ở cặp NST giới tính (XO, 2n - 1 = 45).",
+          "Đột biến mất một cặp nucleotide trên gene hemoglobin.",
+          "Đột biến tứ bội (4n = 92) ở toàn bộ cơ thể."
+        ],
+        correct: 0,
+        explanation: "Hội chứng Down do rối loạn giảm phân tạo giao tử mang 2 NST số 21 kết hợp với giao tử bình thường tạo hợp tử có 3 NST số 21 (2n + 1 = 47)."
+      },
+      {
+        id: "C5",
+        type: "Lý thuyết • Bài 43",
+        topic: "Cơ chế xác định giới tính",
+        question: "Ở người và đa số động vật có vú, cặp nhiễm sắc thể giới tính của nam giới và nữ giới lần lượt là:",
+        options: [
+          "Nam: XY; Nữ: XX.",
+          "Nam: XX; Nữ: XY.",
+          "Nam: XO; Nữ: XX.",
+          "Nam: ZZ; Nữ: ZW."
+        ],
+        correct: 0,
+        explanation: "Ở người (2n = 46), có 22 cặp NST thường và 1 cặp NST giới tính: nữ giới là XX (đồng giao tử), nam giới là XY (dị giao tử)."
+      },
+      {
+        id: "C6",
+        type: "Lý thuyết • Bài 43",
+        topic: "Di truyền liên kết",
+        question: "Hiện tượng các gene cùng nằm trên một nhiễm sắc thể phân li cùng nhau trong giảm phân và tổ hợp cùng nhau qua thụ tinh được Thomas Hunt Morgan gọi là gì?",
+        options: [
+          "Di truyền liên kết.",
+          "Phân li độc lập.",
+          "Tương tác cộng gộp.",
+          "Thường biến thích nghi."
+        ],
+        correct: 0,
+        explanation: "Di truyền liên kết là hiện tượng một nhóm tính trạng được quy định bởi các gene nằm trên cùng một NST phân li cùng nhau và tổ hợp cùng nhau, hạn chế xuất hiện biến dị tổ hợp."
+      },
+      {
+        id: "C7",
+        type: "Lý thuyết • Bài 43",
+        topic: "Số nhóm gene liên kết",
+        question: "Ở mỗi loài sinh vật, số nhóm gene liên kết thường bằng với đại lượng nào sau đây?",
+        options: [
+          "Số nhiễm sắc thể trong bộ đơn bội (n) của loài.",
+          "Số nhiễm sắc thể trong bộ lưỡng bội (2n) của loài.",
+          "Tổng số nucleotide có trong nhân tế bào.",
+          "Số lượng tế bào sinh dưỡng của cơ thể."
+        ],
+        correct: 0,
+        explanation: "Các gene nằm trên cùng một NST tạo thành một nhóm gene liên kết. Vì các NST tồn tại thành n cặp tương đồng nên số nhóm gene liên kết bằng n (ví dụ ở người n = 23)."
+      },
+      {
+        id: "C8",
+        type: "Lý thuyết • Bài 44",
+        topic: "Thường biến (Mức phản ứng)",
+        question: "Những biến đổi kiểu hình của cùng một kiểu gene phát sinh trong đời cá thể dưới ảnh hưởng trực tiếp của môi trường và không di truyền được gọi là gì?",
+        options: [
+          "Thường biến (sự mềm dẻo kiểu hình).",
+          "Đột biến gene.",
+          "Đột biến đa bội.",
+          "Biến dị tổ hợp."
+        ],
+        correct: 0,
+        explanation: "Thường biến là những biến đổi ở kiểu hình của cùng một kiểu gene, phát sinh trong đời sống cá thể dưới ảnh hưởng trực tiếp của môi trường, giúp sinh vật thích nghi thụ động."
+      },
+      {
+        id: "C9",
+        type: "Lý thuyết • Bài 44",
+        topic: "Mối quan hệ Kiểu gene - Môi trường - Kiểu hình",
+        question: "Trong sản xuất nông nghiệp, muốn đạt được năng suất cây trồng cao nhất người nông dân cần kết hợp đồng thời hai yếu tố nào?",
+        options: [
+          "Chọn giống tốt (kiểu gene tốt) và áp dụng kĩ thuật chăm sóc phù hợp (môi trường tối ưu).",
+          "Chỉ cần bón thật nhiều phân hóa học cho bất kì giống cây nào.",
+          "Chỉ cần mua giống đắt tiền mà không cần tưới nước hay chăm sóc.",
+          "Trồng cây trong bóng tối hoàn toàn để tiết kiệm nước."
+        ],
+        correct: 0,
+        explanation: "Kiểu hình là kết quả tương tác giữa kiểu gene và môi trường. Giống quy định giới hạn năng suất (mức phản ứng), còn kĩ thuật chăm sóc quyết định năng suất cụ thể đạt được."
+      },
+      {
+        id: "C10",
+        type: "Lý thuyết • Bài 45",
+        topic: "Bệnh và tật di truyền ở người",
+        question: "Bệnh mù màu đỏ - lục và bệnh máu khó đông ở người di truyền theo quy luật nào nên thường biểu hiện ở nam giới nhiều hơn nữ giới?",
+        options: [
+          "Gene lặn nằm trên nhiễm sắc thể giới tính X (không có allele tương ứng trên Y).",
+          "Gene trội nằm trên nhiễm sắc thể thường số 1.",
+          "Gene nằm trong ti thể chỉ truyền theo dòng mẹ.",
+          "Do lây nhiễm virus qua đường hô hấp."
+        ],
+        correct: 0,
+        explanation: "Nam giới chỉ có 1 NST X (XY) nên chỉ cần mang 1 allele lặn (XᵃY) là biểu hiện bệnh; nữ giới (XX) cần đồng hợp lặn (XᵃXᵃ) mới biểu hiện bệnh."
+      },
+      {
+        id: "C11",
+        type: "Lý thuyết • Bài 45",
+        topic: "Bảo vệ vốn gene của loài người",
+        question: "Vì sao Luật Hôn nhân và Gia đình nghiêm cấm kết hôn giữa những người có họ hàng gần trong phạm vi 3 đời?",
+        options: [
+          "Vì kết hôn gần làm tăng tỉ lệ đồng hợp lặn (aa), khiến các gene lặn đột biến có hại dễ biểu hiện thành bệnh di truyền ở đời con.",
+          "Vì kết hôn gần làm thay đổi số lượng nhiễm sắc thể từ 46 lên 92.",
+          "Vì kết hôn gần làm mất hoàn toàn khả năng phân bào nguyên phân.",
+          "Vì kết hôn gần làm tất cả con sinh ra đều là nữ giới."
+        ],
+        correct: 0,
+        explanation: "Những người cùng huyết thống có xác suất cao cùng mang chung một allele lặn gây bệnh; khi kết hôn gần sẽ tăng tổ hợp đồng hợp lặn (aa) gây suy thoái nòi giống."
+      },
+      {
+        id: "C12",
+        type: "Lý thuyết • Bài 46",
+        topic: "Công nghệ gene & Sinh vật biến đổi gene",
+        question: "Thành tựu nào sau đây là ứng dụng tiêu biểu của công nghệ gene (DNA tái tổ hợp) trong y học hiện đại?",
+        options: [
+          "Chuyển gene mã hóa hormone insulin của người vào vi khuẩn E. coli để sản xuất insulin quy mô lớn chữa bệnh tiểu đường.",
+          "Lai giống lúa thuần chủng bằng phương pháp thụ phấn thủ công.",
+          "Giâm cành hoa hồng để nhân nhanh cây giống giữ nguyên đặc tính mẹ.",
+          "Bón phân hữu cơ vi sinh giúp cải tạo độ phì nhiêu của đất."
+        ],
+        correct: 0,
+        explanation: "Chuyển gene tổng hợp insulin người vào tế bào vi khuẩn E. coli là ứng dụng kinh điển của công nghệ DNA tái tổ hợp giúp sản xuất thuốc chữa đái tháo đường giá thành thấp, an toàn."
+      },
+      {
+        id: "C13",
+        type: "Lý thuyết • Bài 46",
+        topic: "Sinh vật biến đổi gene (GMO)",
+        question: "Giống lúa 'gạo vàng' (Golden Rice) được tạo ra bằng công nghệ gene có ưu điểm nổi bật gì giúp cải thiện sức khỏe cộng đồng?",
+        options: [
+          "Có khả năng tổng hợp β-carotene (tiền chất vitamin A) trong hạt gạo, giúp phòng chống bệnh khô mắt ở trẻ em.",
+          "Có khả năng sinh trưởng dưới đáy đại dương không cần ánh sáng.",
+          "Hạt gạo chứa hàm lượng chất béo bão hòa cao gấp 10 lần thịt mỡ.",
+          "Cây lúa không cần hấp thụ nước và muối khoáng từ đất."
+        ],
+        correct: 0,
+        explanation: "Lúa gạo vàng được chuyển gene tổng hợp β-carotene vào nội nhũ hạt gạo, giúp bổ sung tiền vitamin A cho người dân ở các nước đang phát triển."
+      },
+      {
+        id: "C14",
+        type: "Bài tập • Bài 42",
+        topic: "Xác định bộ NST của thể đột biến",
+        question: "Ở loài lúa nước có bộ nhiễm sắc thể lưỡng bội 2n = 24. Số lượng nhiễm sắc thể trong tế bào sinh dưỡng của thể tam bội (3n) và thể ba nhiễm (2n + 1) lần lượt là:",
+        options: [
+          "36 và 25.",
+          "25 và 36.",
+          "48 và 23.",
+          "12 và 24."
+        ],
+        correct: 0,
+        explanation: "Với 2n = 24 ⇒ n = 12. Thể tam bội (3n) = 3 × 12 = 36 NST; Thể ba nhiễm (2n + 1) = 24 + 1 = 25 NST."
+      },
+      {
+        id: "C15",
+        type: "Bài tập • Bài 42",
+        topic: "Xác định bộ NST thể tứ bội",
+        question: "Cà độc dược có bộ NST lưỡng bội 2n = 24. Một cây cà độc dược đột biến tứ bội (4n) có số lượng nhiễm sắc thể trong mỗi tế bào sinh dưỡng là bao nhiêu?",
+        options: [
+          "48 nhiễm sắc thể.",
+          "36 nhiễm sắc thể.",
+          "26 nhiễm sắc thể.",
+          "12 nhiễm sắc thể."
+        ],
+        correct: 0,
+        explanation: "Thể tứ bội có bộ NST là 4n = 2 × (2n) = 2 × 24 = 48 nhiễm sắc thể."
+      },
+      {
+        id: "C16",
+        type: "Bài tập • Bài 43",
+        topic: "Xác suất sinh con trai / con gái",
+        question: "Về mặt lí thuyết, ở người, tỉ lệ sinh con trai : con gái trong mỗi lần sinh xấp xỉ 1 : 1 vì nguyên nhân nào?",
+        options: [
+          "Nam giới (XY) giảm phân tạo ra 2 loại tinh trùng X và Y với tỉ lệ ngang nhau (50% X : 50% Y) thụ tinh ngẫu nhiên với trứng X.",
+          "Nữ giới (XX) tạo ra 2 loại trứng X và Y với số lượng bằng nhau.",
+          "Tinh trùng Y luôn bơi nhanh gấp đôi tinh trùng X trong mọi điều kiện.",
+          "Hợp tử XX luôn tự động biến đổi thành XY vào tháng thứ 3 của thai kì."
+        ],
+        correct: 0,
+        explanation: "Mẹ (XX) chỉ cho 1 loại trứng X; bố (XY) cho 50% tinh trùng X và 50% tinh trùng Y. Qua thụ tinh ngẫu nhiên tạo 50% XX (gái) : 50% XY (trai)."
+      },
+      {
+        id: "C17",
+        type: "Bài tập • Bài 43",
+        topic: "Giao tử trong di truyền liên kết",
+        question: "Ở ruồi giấm, hai cặp gene A, a và B, b cùng nằm trên một cặp nhiễm sắc thể thường và liên kết hoàn toàn. Cơ thể có kiểu gene AB/ab khi giảm phân bình thường tạo ra các loại giao tử nào?",
+        options: [
+          "AB và ab (mỗi loại 50%).",
+          "AB, Ab, aB, ab (mỗi loại 25%).",
+          "Ab và aB (mỗi loại 50%).",
+          "Chỉ tạo ra 1 loại giao tử duy nhất là AB."
+        ],
+        correct: 0,
+        explanation: "Vì hai gene liên kết hoàn toàn trên cùng 1 NST nên khi cặp NST tương đồng phân li sẽ tạo ra 2 loại giao tử liên kết là AB (1/2) và ab (1/2)."
+      },
+      {
+        id: "C18",
+        type: "Bài tập • Bài 43",
+        topic: "Tỉ lệ kiểu hình trong di truyền liên kết",
+        question: "Cho biết A (thân xám) trội hoàn toàn so với a (thân đen); B (cánh dài) trội hoàn toàn so với b (cánh cụt), hai gene liên kết hoàn toàn. Phép lai P: AB/ab × ab/ab cho tỉ lệ kiểu hình ở đời con F₁ là:",
+        options: [
+          "1 thân xám, cánh dài : 1 thân đen, cánh cụt.",
+          "1 xám, dài : 1 xám, cụt : 1 đen, dài : 1 đen, cụt.",
+          "3 thân xám, cánh dài : 1 thân đen, cánh cụt.",
+          "100% thân xám, cánh dài."
+        ],
+        correct: 0,
+        explanation: "Cơ thể AB/ab cho 2 loại giao tử (1/2 AB, 1/2 ab); cơ thể ab/ab cho 1 loại giao tử ab. Tổ hợp lại ở F₁ thu được 1/2 AB/ab (xám, dài) : 1/2 ab/ab (đen, cụt)."
+      },
+      {
+        id: "C19",
+        type: "Bài tập • Bài 45",
+        topic: "Di truyền bệnh mù màu ở người",
+        question: "Ở người, bệnh mù màu đỏ - lục do allele lặn m nằm trên vùng không tương đồng của NST X quy định (M quy định nhìn màu bình thường). Một cặp vợ chồng có kiểu gene XᴹXᵐ × XᴹY sinh con. Xác suất để họ sinh được một người con trai bị bệnh mù màu là bao nhiêu?",
+        options: [
+          "25% (1/4).",
+          "50% (1/2).",
+          "0%.",
+          "75% (3/4)."
+        ],
+        correct: 0,
+        explanation: "Sơ đồ lai P: XᴹXᵐ × XᴹY → F₁ gồm 4 tổ hợp bằng nhau: 1/4 XᴹXᴹ (gái bình thường) : 1/4 XᴹXᵐ (gái bình thường) : 1/4 XᴹY (trai bình thường) : 1/4 XᵐY (trai mù màu = 25%)."
+      },
+      {
+        id: "C20",
+        type: "Bài tập • Bài 45",
+        topic: "Phân tích phả hệ bệnh di truyền",
+        question: "Trong một gia đình, cả bố và mẹ đều có kiểu hình bình thường nhưng sinh ra một người con gái bị bệnh bạch tạng. Quy luật di truyền chi phối bệnh bạch tạng này là:",
+        options: [
+          "Gene lặn nằm trên nhiễm sắc thể thường.",
+          "Gene trội nằm trên nhiễm sắc thể thường.",
+          "Gene lặn nằm trên nhiễm sắc thể giới tính Y.",
+          "Gene trội nằm trên nhiễm sắc thể giới tính X."
+        ],
+        correct: 0,
+        explanation: "Bố mẹ bình thường sinh con bị bệnh ⇒ bệnh do allele lặn (a) quy định (bố mẹ đều dị hợp Aa). Vì con gái nhận 1 NST X từ bố bình thường (XᴬY) mà vẫn bị bệnh nên gene phải nằm trên NST thường."
+      },
+      {
+        id: "C21",
+        type: "Bài tập • Bài 42",
+        topic: "Nguyên phân - Số tế bào con",
+        question: "Một tế bào sinh dưỡng (2n) thực hiện nguyên phân liên tiếp 5 lần bình thường. Tổng số tế bào con được tạo ra sau 5 lần nguyên phân là bao nhiêu?",
+        options: [
+          "32 tế bào.",
+          "10 tế bào.",
+          "16 tế bào.",
+          "64 tế bào."
+        ],
+        correct: 0,
+        explanation: "Từ 1 tế bào trải qua k lần nguyên phân tạo ra 2ᵏ tế bào con. Với k = 5 ⇒ 2⁵ = 32 tế bào con."
+      },
+      {
+        id: "C22",
+        type: "Bài tập • Bài 42",
+        topic: "Giảm phân - Số giao tử tạo thành",
+        question: "Ở động vật có vú, từ 10 tế bào sinh tinh giảm phân bình thường sẽ tạo ra bao nhiêu tinh trùng?",
+        options: [
+          "40 tinh trùng.",
+          "10 tinh trùng.",
+          "20 tinh trùng.",
+          "80 tinh trùng."
+        ],
+        correct: 0,
+        explanation: "Mỗi tế bào sinh tinh giảm phân bình thường tạo ra 4 tinh trùng ⇒ 10 tế bào sinh tinh tạo ra 10 × 4 = 40 tinh trùng (còn 1 tế bào sinh trứng chỉ tạo ra 1 trứng và 3 thể cực)."
+      },
+      {
+        id: "C23",
+        type: "Bài tập • Bài 44",
+        topic: "Phân biệt thường biến và đột biến",
+        question: "Cây rau mác mọc trên cạn có lá hình mũi mác, khi mọc ngập nước lại có thêm loại lá hình dải băng dài. Hiện tượng này là ví dụ điển hình của:",
+        options: [
+          "Thường biến (sự mềm dẻo kiểu hình).",
+          "Đột biến mất đoạn nhiễm sắc thể.",
+          "Đột biến đa bội lẻ.",
+          "Di truyền liên kết giới tính."
+        ],
+        correct: 0,
+        explanation: "Cùng một cây rau mác (cùng kiểu gene) nhưng ở môi trường cạn và nước lại biểu hiện hình thái lá khác nhau để thích nghi — đây là thường biến."
+      },
+      {
+        id: "C24",
+        type: "Bài tập • Bài 45",
+        topic: "Tính xác suất sinh con không mang allele bệnh",
+        question: "Bệnh phenylketonuria (PKU) do allele lặn a nằm trên NST thường quy định (A quy định bình thường). Bố và mẹ đều mang kiểu gene dị hợp Aa. Xác suất để cặp vợ chồng này sinh được một người con hoàn toàn không mang allele gây bệnh (AA) là:",
+        options: [
+          "25% (1/4).",
+          "50% (1/2).",
+          "75% (3/4).",
+          "100%."
+        ],
+        correct: 0,
+        explanation: "Sơ đồ lai P: Aa × Aa → F₁ có tỉ lệ kiểu gene 1/4 AA : 2/4 Aa : 1/4 aa. Cá thể hoàn toàn không mang allele gây bệnh là AA chiếm tỉ lệ 1/4 = 25%."
+      },
+      {
+        id: "C25",
+        type: "Bài tập • Bài 46",
+        topic: "Quy trình công nghệ DNA tái tổ hợp",
+        question: "Trong kĩ thuật chuyển gene, để nối đoạn DNA mang gene cần chuyển với phân tử DNA thể truyền (plasmid) đã mở vòng, các nhà khoa học sử dụng loại enzyme nào?",
+        options: [
+          "Enzyme nối ligase.",
+          "Enzyme cắt giới hạn restrictase.",
+          "Enzyme phân giải cellulose.",
+          "Enzyme tiêu hóa pepsin."
+        ],
+        correct: 0,
+        explanation: "Enzyme cắt giới hạn (restrictase) dùng để cắt gene cần chuyển và mở vòng plasmid; sau đó enzyme nối (ligase) gắn chúng lại tạo thành DNA tái tổ hợp."
+      }
+    ];
+
+    // =========================================================================
+    // NỘI DUNG TÓM TẮT LÝ THUYẾT TRỌNG TÂM CHO TỪNG CHUYÊN ĐỀ
+    // =========================================================================
+    const THEORY_SUMMARIES = {
+      "deck-mendel": `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <h4 class="font-black text-emerald-900 mb-1">1. Khái niệm cơ bản (Bài 36)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-emerald-950">
+            <li><strong>Di truyền:</strong> Truyền đạt tính trạng của bố mẹ, tổ tiên cho thế hệ con cháu.</li>
+            <li><strong>Biến dị:</strong> Con sinh ra có đặc điểm khác bố mẹ và khác nhau về nhiều chi tiết.</li>
+            <li><strong>Kiểu gene & Kiểu hình:</strong> Tổ hợp toàn bộ gene trong tế bào gọi là kiểu gene; tổ hợp tính trạng biểu hiện ra ngoài gọi là kiểu hình.</li>
+          </ul>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+          <h4 class="font-black text-sky-900 mb-1">2. Quy luật phân li & Phân li độc lập (Bài 37)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-sky-950">
+            <li><strong>Quy luật phân li:</strong> Mỗi tính trạng do một cặp allele quy định; khi giảm phân mỗi allele phân li đồng đều về một giao tử. Lai một cặp tính trạng P thuần chủng tương phản → F₁ đồng tính trội, F₂ phân li <strong>3 trội : 1 lặn</strong>.</li>
+            <li><strong>Lai phân tích:</strong> Lai cá thể trội với cá thể đồng hợp lặn (aa) để kiểm tra độ thuần chủng.</li>
+            <li><strong>Quy luật phân li độc lập:</strong> Các cặp allele nằm trên các cặp NST tương đồng khác nhau phân li độc lập. F₁ dị hợp 2 cặp gene tự thụ phấn → F₂ phân li <strong>9 : 3 : 3 : 1</strong>.</li>
+          </ul>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <h4 class="font-black text-amber-900 mb-1">3. Công thức giải nhanh bài tập lai</h4>
+          <ul class="list-disc pl-5 space-y-1 text-amber-950">
+            <li>Số loại giao tử = <strong>2ⁿ</strong> (với <em>n</em> là số cặp gene dị hợp).</li>
+            <li>Số tổ hợp F₁ = (Số loại giao tử bố) × (Số loại giao tử mẹ).</li>
+            <li>Tách riêng từng cặp gene để tính tỉ lệ kiểu gene / kiểu hình rồi nhân xác suất các cặp lại.</li>
+          </ul>
+        </div>
+      `,
+      "deck-nucleic": `
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+          <h4 class="font-black text-sky-900 mb-1">1. Cấu trúc và chức năng của DNA (Bài 38)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-sky-950">
+            <li>Cấu tạo theo nguyên tắc đa phân, đơn phân là 4 loại nucleotide: <strong>A, T, G, C</strong>.</li>
+            <li>Chuỗi xoắn kép gồm 2 mạch song song, ngược chiều (5'→3' và 3'→5').</li>
+            <li><strong>Nguyên tắc bổ sung (NTBS):</strong> A liên kết T bằng <strong>2 liên kết hydrogen</strong>; G liên kết C bằng <strong>3 liên kết hydrogen</strong>.</li>
+            <li><strong>Chức năng:</strong> Lưu giữ, bảo quản và truyền đạt thông tin di truyền.</li>
+          </ul>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <h4 class="font-black text-indigo-900 mb-1">2. Phân biệt 3 loại RNA</h4>
+          <ul class="list-disc pl-5 space-y-1 text-indigo-950">
+            <li><strong>mRNA (RNA thông tin):</strong> 1 mạch thẳng, làm khuôn trực tiếp tổng hợp chuỗi polypeptide.</li>
+            <li><strong>tRNA (RNA vận chuyển):</strong> Cuộn xoắn tạo các thùy, mang anticodon và vận chuyển amino acid tới ribosome.</li>
+            <li><strong>rRNA (RNA ribosome):</strong> Thành phần chủ yếu cấu tạo nên ribosome.</li>
+          </ul>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <h4 class="font-black text-emerald-900 mb-1">3. Hệ thống công thức tính toán DNA & Gene</h4>
+          <ul class="list-disc pl-5 space-y-1 text-emerald-950">
+            <li>Tổng số nucleotide: <strong>N = 2A + 2G = (2 × L) / 3,4</strong> (Å).</li>
+            <li>Tỉ lệ phần trăm: <strong>%A + %G = 50%</strong>.</li>
+            <li>Số chu kì xoắn: <strong>C = N / 20</strong>; Khối lượng: <strong>M = N × 300</strong> (amu).</li>
+            <li>Số liên kết hydrogen: <strong>H = 2A + 3G</strong>.</li>
+          </ul>
+        </div>
+      `,
+      "deck-replication": `
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <h4 class="font-black text-indigo-900 mb-1">1. Tái bản DNA (Bài 39)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-indigo-950">
+            <li>Diễn ra trong nhân tế bào (kì trung gian) theo 2 nguyên tắc: <strong>Nguyên tắc bổ sung</strong> và <strong>Nguyên tắc bán bảo toàn</strong>.</li>
+            <li>1 DNA mẹ tái bản <em>k</em> lần tạo ra <strong>2ᵏ</strong> DNA con (trong đó luôn có 2 DNA con mang 1 mạch cũ của mẹ).</li>
+            <li>Số nucleotide môi trường cung cấp: <strong>N_mt = N × (2ᵏ - 1)</strong>.</li>
+          </ul>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+          <h4 class="font-black text-sky-900 mb-1">2. Phiên mã & Dịch mã (Bài 39 & 40)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-sky-950">
+            <li><strong>Phiên mã:</strong> Tổng hợp RNA trên mạch khuôn DNA (3'→5') theo NTBS: A_khuôn–U, T_khuôn–A, G–C, C–G.</li>
+            <li><strong>Dịch mã:</strong> Tổng hợp chuỗi polypeptide tại ribosome. Codon mở đầu là <strong>5'-AUG-3'</strong>; 3 codon kết thúc là <strong>UAA, UAG, UGA</strong>.</li>
+            <li><strong>Sơ đồ truyền thông tin di truyền:</strong> Gene (DNA) → mRNA → Polypeptide (Protein) → Tính trạng.</li>
+          </ul>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <h4 class="font-black text-amber-900 mb-1">3. Công thức liên hệ Gene - mRNA - Protein</h4>
+          <ul class="list-disc pl-5 space-y-1 text-amber-950">
+            <li>Số ribonucleotide của mRNA: <strong>rN = N / 2 = L / 3,4</strong>.</li>
+            <li>Số bộ ba (codon) trên mRNA = <strong>rN / 3</strong>.</li>
+            <li>Số amino acid chuỗi hoàn chỉnh = <strong>(rN / 3) - 2</strong> (trừ 1 bộ ba kết thúc & 1 aa mở đầu).</li>
+          </ul>
+        </div>
+      `,
+      "deck-mutation": `
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <h4 class="font-black text-amber-900 mb-1">1. Khái niệm và các dạng đột biến gene (Bài 41)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-amber-950">
+            <li><strong>Đột biến gene:</strong> Những biến đổi trong cấu trúc của gene, thường liên quan tới một (đột biến điểm) hoặc một số cặp nucleotide.</li>
+            <li><strong>3 dạng đột biến điểm:</strong> Mất 1 cặp nucleotide, Thêm 1 cặp nucleotide, Thay thế 1 cặp nucleotide.</li>
+            <li><strong>Thể đột biến:</strong> Cá thể mang gene đột biến đã biểu hiện ra kiểu hình.</li>
+          </ul>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+          <h4 class="font-black text-rose-900 mb-1">2. Nguyên nhân & Vai trò</h4>
+          <ul class="list-disc pl-5 space-y-1 text-rose-950">
+            <li><strong>Nguyên nhân:</strong> Sai sót trong tái bản DNA hoặc tác nhân vật lí (tia UV, phóng xạ), hóa học (5-BU, EMS), sinh học (virus).</li>
+            <li><strong>Vai trò:</strong> Tạo allele mới, là nguồn nguyên liệu sơ cấp cho tiến hóa và chọn giống.</li>
+          </ul>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <h4 class="font-black text-emerald-900 mb-1">3. Mẹo nhận diện nhanh dạng đột biến điểm</h4>
+          <ul class="list-disc pl-5 space-y-1 text-emerald-950">
+            <li>Chiều dài L không đổi: <strong>Thay thế 1 cặp</strong> (H tăng 1: thay A-T bằng G-C; H giảm 1: thay G-C bằng A-T).</li>
+            <li>Chiều dài L giảm 3,4 Å: <strong>Mất 1 cặp</strong> (H giảm 2: mất A-T; H giảm 3: mất G-C).</li>
+            <li>Chiều dài L tăng 3,4 Å: <strong>Thêm 1 cặp</strong> (H tăng 2: thêm A-T; H tăng 3: thêm G-C).</li>
+          </ul>
+        </div>
+      `,
+      "deck-chromosome": `
+        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+          <h4 class="font-black text-purple-900 mb-1">1. Nhiễm sắc thể & Đột biến NST (Bài 42 & 43)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-purple-950">
+            <li>NST cấu tạo từ DNA và protein histone. Tế bào sinh dưỡng có bộ <strong>2n</strong>; giao tử có bộ <strong>n</strong>.</li>
+            <li><strong>Đột biến cấu trúc NST:</strong> Mất đoạn, lặp đoạn, đảo đoạn, chuyển đoạn.</li>
+            <li><strong>Đột biến số lượng NST:</strong> Lệch bội (2n+1 như hội chứng Down; 2n-1 như hội chứng Turner) và Đa bội (3n, 4n...).</li>
+            <li><strong>Di truyền liên kết (Morgan):</strong> Các gene trên cùng 1 NST di truyền cùng nhau; số nhóm gene liên kết bằng <strong>n</strong>.</li>
+          </ul>
+        </div>
+        <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4">
+          <h4 class="font-black text-teal-900 mb-1">2. Thường biến, Di truyền học người & Công nghệ gene (Bài 44 → 46)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-teal-950">
+            <li><strong>Thường biến:</strong> Biến đổi kiểu hình do môi trường, không di truyền.</li>
+            <li><strong>Di truyền học người:</strong> Cấm kết hôn gần (trong 3 đời) để tránh đồng hợp lặn gây bệnh (bạch tạng, mù màu, máu khó đông).</li>
+            <li><strong>Công nghệ gene:</strong> Dùng enzyme cắt restrictase và enzyme nối ligase tạo DNA tái tổ hợp (sản xuất insulin, lúa gạo vàng...).</li>
+          </ul>
+        </div>
+      `,
+      "deck-comprehensive": `
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+          <h4 class="font-black text-rose-900 mb-1">🎯 Cấu trúc Đề Tổng Hợp Toàn Diện Sinh Học 9 (50 Câu)</h4>
+          <p class="text-rose-950 mb-2">Bộ đề bao quát toàn bộ kiến thức trọng tâm từ Bài 36 đến Bài 46 (SGK KHTN 9 - Kết nối tri thức):</p>
+          <ul class="list-disc pl-5 space-y-1 text-rose-950">
+            <li><strong>Phần 1 (10 câu):</strong> Quy luật di truyền của Mendel & 8 dạng bài tập lai P → F₁.</li>
+            <li><strong>Phần 2 (10 câu):</strong> Cấu trúc DNA, RNA, nguyên tắc bổ sung và tính toán L, N, H.</li>
+            <li><strong>Phần 3 (10 câu):</strong> Tái bản DNA, phiên mã, dịch mã và mối quan hệ gene → tính trạng.</li>
+            <li><strong>Phần 4 (10 câu):</strong> Đột biến gene và bài tập xác định biến đổi chiều dài, liên kết hydrogen.</li>
+            <li><strong>Phần 5 (10 câu):</strong> Nhiễm sắc thể, di truyền liên kết, di truyền học người & công nghệ gene.</li>
+          </ul>
+        </div>
+      `
+    };
+
+    // DANH SÁCH 6 THẺ CHUYÊN ĐỀ ÔN TẬP
     const STUDY_DECKS = [
       {
         id: "deck-mendel",
-        badge: "Thẻ nền tảng • Bài 36 & 37",
+        badge: "Thẻ 1 • Bài 36 & 37",
         title: "Khái quát di truyền & Quy luật Mendel",
         subtitle: "Khái niệm di truyền, biến dị, quy luật phân li, phân li độc lập & 8 dạng bài tập lai P → F₁.",
         count: 25,
@@ -2001,7 +2630,7 @@
       },
       {
         id: "deck-nucleic",
-        badge: "Thẻ 1 • Bài 38",
+        badge: "Thẻ 2 • Bài 38",
         title: "Nucleic acid và Gene",
         subtitle: "Cấu trúc hóa học, không gian DNA, các loại RNA, NTBS, hệ gene & bài tập tính L, N, H, C.",
         count: 25,
@@ -2011,7 +2640,7 @@
       },
       {
         id: "deck-replication",
-        badge: "Thẻ 2 • Bài 39 & 40",
+        badge: "Thẻ 3 • Bài 39 & 40",
         title: "Tái bản DNA, Phiên mã & Dịch mã",
         subtitle: "Nguyên tắc bán bảo toàn, phiên mã mRNA, dịch mã tại ribosome & mối quan hệ gene → tính trạng.",
         count: 25,
@@ -2021,7 +2650,7 @@
       },
       {
         id: "deck-mutation",
-        badge: "Thẻ 3 • Bài 41",
+        badge: "Thẻ 4 • Bài 41",
         title: "Đột biến Gene",
         subtitle: "Khái niệm, các dạng đột biến điểm, nguyên nhân, vai trò tiến hóa & bài tập tính biến đổi L, N, H.",
         count: 25,
@@ -2030,30 +2659,41 @@
         getQuestions: () => [...QUESTIONS_MUTATION]
       },
       {
+        id: "deck-chromosome",
+        badge: "Thẻ 5 • Chương XII (Bài 42 → 46)",
+        title: "Nhiễm sắc thể & Di truyền học người",
+        subtitle: "Cấu trúc & đột biến NST, di truyền liên kết, thường biến, bệnh di truyền & công nghệ gene.",
+        count: 25,
+        color: "purple",
+        icon: "🔬",
+        getQuestions: () => [...QUESTIONS_CHROMOSOME_HUMAN]
+      },
+      {
         id: "deck-comprehensive",
-        badge: "Thẻ 4 • Tổng hợp Chương XI (50 câu)",
-        title: "Ôn tập tổng hợp Chương XI",
-        subtitle: "Đề tổng hợp toàn diện cả 4 chuyên đề (Bài 36 → 41) gồm 50 câu phân hóa từ nhận biết đến vận dụng.",
+        badge: "Thẻ 6 • Tổng hợp toàn diện (50 câu)",
+        title: "Ôn tập tổng hợp Chương XI & XII",
+        subtitle: "Đề tổng hợp toàn diện cả 5 chuyên đề (Bài 36 → 46) gồm 50 câu phân hóa từ nhận biết đến vận dụng.",
         count: 50,
         color: "rose",
         icon: "🏆",
         getQuestions: () => [
-          ...QUESTIONS_MENDEL.slice(0, 13),
-          ...QUESTIONS_NUCLEIC.slice(0, 13),
-          ...QUESTIONS_REPLICATION_EXPRESSION.slice(0, 12),
-          ...QUESTIONS_MUTATION.slice(0, 12)
+          ...QUESTIONS_MENDEL.slice(0, 10),
+          ...QUESTIONS_NUCLEIC.slice(0, 10),
+          ...QUESTIONS_REPLICATION_EXPRESSION.slice(0, 10),
+          ...QUESTIONS_MUTATION.slice(0, 10),
+          ...QUESTIONS_CHROMOSOME_HUMAN.slice(0, 10)
         ]
       }
     ];
 
     // =========================================================================
-    // 2. KHO LỜI CỔ VŨ & ĐỘNG VIÊN CỦA MC NAM TRẦM ẤM
+    // 2. KHO LỜI CỔ VŨ & ĐỘNG VIÊN CỦA MC
     // =========================================================================
     const PRAISE_LINES = [
       "Chính xác tuyệt đối! Bạn nắm kiến thức Sinh học 9 chắc như đinh đóng cột!",
       "Tuyệt vời! Tư duy khoa học của bạn rất sắc bén và chuẩn xác!",
       "Xuất sắc! Một pha xử lý gọn gàng và hoàn toàn chính xác!",
-      "Quá đỉnh! Bạn đang làm chủ rất tốt kiến thức Chương 11 KHTN 9!",
+      "Quá đỉnh! Bạn đang làm chủ rất tốt kiến thức KHTN 9!",
       "Hoàn hảo! Chúc mừng bạn ghi trọn vẹn 10 điểm ở câu hỏi này!",
       "Thật ấn tượng! Kiến thức nền tảng của bạn rất vững vàng!"
     ];
@@ -2066,11 +2706,12 @@
       "Đừng lo lắng nhé! Hãy đọc kĩ phần phân tích bên dưới để lần sau gặp lại không bao giờ nhầm!"
     ];
 
-    const HISTORY_STORAGE_KEY = "khtn9_mendel_arena_history_v1";
-    const PROFILE_STORAGE_KEY = "khtn9_mendel_arena_profile_v1";
+    const HISTORY_STORAGE_KEY = "khtn9_mendel_arena_history_v2";
+    const PROFILE_STORAGE_KEY = "khtn9_mendel_arena_profile_v2";
+    const CLOUD_STORAGE_KEY = "khtn9_firebase_config_v1";
 
     // =========================================================================
-    // 3. TRẠNG THÁI ỨNG DỤNG & QUẢN LÝ LỊCH SỬ LÀM BÀI
+    // 3. TRẠNG THÁI ỨNG DỤNG & QUẢN LÝ LỊCH SỬ + FIREBASE
     // =========================================================================
     let state = {
       playerName: "Học sinh lớp 9",
@@ -2079,6 +2720,9 @@
       questions: [],
       baseQuestions: [],
       isShuffledMode: true,
+      isWrongOnlyMode: false,
+      isTimedExam: false,
+      questionTimeLeft: 45,
       currentIndex: 0,
       score: 0,
       streak: 0,
@@ -2090,16 +2734,21 @@
       timerSeconds: 0,
       timerInterval: null,
       voiceEnabled: true,
+      autoReadQuestion: false,
       voiceSpeed: 1.0,
-      selectedVoiceId: "gemini:Orus",
+      selectedVoiceId: "browser:auto-male",
       sfxEnabled: true,
       lastSpokenText: "",
       lastPraiseIdx: -1,
-      lastEncourageIdx: -1
+      lastEncourageIdx: -1,
+      cloudConnected: false,
+      cloudDbUrl: "",
+      cloudRoomCode: ""
     };
 
     const SPEED_OPTIONS = [0.9, 1.0, 1.15, 1.25];
     let speedOptionIdx = 1;
+    let firebaseDb = null;
 
     function loadSavedData() {
       try {
@@ -2119,6 +2768,10 @@
           if (parsed.selectedVoiceId) {
             state.selectedVoiceId = parsed.selectedVoiceId;
           }
+          if (typeof parsed.autoReadQuestion === "boolean") {
+            state.autoReadQuestion = parsed.autoReadQuestion;
+            updateAutoReadUI();
+          }
         }
       } catch (e) {}
 
@@ -2133,6 +2786,18 @@
       } catch (e) {
         state.attemptRecords = [];
       }
+
+      try {
+        const rawCloud = localStorage.getItem(CLOUD_STORAGE_KEY);
+        if (rawCloud) {
+          const c = JSON.parse(rawCloud);
+          if (c.dbUrl && c.roomCode) {
+            document.getElementById("firebase-db-url").value = c.dbUrl;
+            document.getElementById("firebase-room-code").value = c.roomCode;
+            connectFirebase(true);
+          }
+        }
+      } catch (e) {}
     }
 
     function saveStudentProfile() {
@@ -2144,9 +2809,104 @@
         localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({
           playerName: state.playerName,
           playerClass: state.playerClass,
-          selectedVoiceId: state.selectedVoiceId
+          selectedVoiceId: state.selectedVoiceId,
+          autoReadQuestion: state.autoReadQuestion
         }));
       } catch (e) {}
+    }
+
+    // --- TÍCH HỢP FIREBASE REALTIME DATABASE ---
+    function openCloudModal() {
+      playSfxClick();
+      document.getElementById("cloud-modal").classList.remove("hidden");
+      if (state.cloudConnected) refreshCloudRecords();
+    }
+
+    function closeCloudModal() {
+      playSfxClick();
+      document.getElementById("cloud-modal").classList.add("hidden");
+    }
+
+    function connectFirebase(silent = false) {
+      const dbUrl = document.getElementById("firebase-db-url").value.trim().replace(/\/$/, "");
+      const roomCode = document.getElementById("firebase-room-code").value.trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+      const msgEl = document.getElementById("cloud-conn-msg");
+
+      if (!dbUrl || !dbUrl.startsWith("https://") || !roomCode) {
+        if (!silent) {
+          msgEl.textContent = "⚠️ Vui lòng nhập đúng URL Firebase (https://...) và Mã phòng!";
+          msgEl.className = "text-xs font-bold text-rose-600";
+        }
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: dbUrl });
+        }
+        firebaseDb = firebase.database();
+        state.cloudConnected = true;
+        state.cloudDbUrl = dbUrl;
+        state.cloudRoomCode = roomCode;
+
+        localStorage.setItem(CLOUD_STORAGE_KEY, JSON.stringify({ dbUrl, roomCode }));
+
+        document.getElementById("cloud-status-dot").className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        msgEl.textContent = `✅ Đã kết nối phòng: ${roomCode}`;
+        msgEl.className = "text-xs font-bold text-emerald-700";
+        document.getElementById("active-room-label").textContent = roomCode;
+        document.getElementById("cloud-leaderboard-section").classList.remove("hidden");
+
+        refreshCloudRecords();
+      } catch (err) {
+        state.cloudConnected = false;
+        msgEl.textContent = "❌ Không thể kết nối Firebase. Kiểm tra lại URL!";
+        msgEl.className = "text-xs font-bold text-rose-600";
+      }
+    }
+
+    function disconnectFirebase() {
+      state.cloudConnected = false;
+      firebaseDb = null;
+      localStorage.removeItem(CLOUD_STORAGE_KEY);
+      document.getElementById("cloud-status-dot").className = "w-2 h-2 rounded-full bg-slate-300";
+      document.getElementById("cloud-conn-msg").textContent = "Đã ngắt kết nối đám mây.";
+      document.getElementById("cloud-conn-msg").className = "text-xs font-bold text-slate-500";
+      document.getElementById("cloud-leaderboard-section").classList.add("hidden");
+    }
+
+    function pushRecordToCloud(record) {
+      if (!state.cloudConnected || !firebaseDb || !state.cloudRoomCode) return;
+      try {
+        firebaseDb.ref(`khtn9_rooms/${state.cloudRoomCode}/results`).push(record);
+      } catch (e) {}
+    }
+
+    function refreshCloudRecords() {
+      if (!state.cloudConnected || !firebaseDb || !state.cloudRoomCode) return;
+      const tbody = document.getElementById("cloud-table-body");
+      tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-400">Đang tải dữ liệu lớp...</td></tr>`;
+
+      firebaseDb.ref(`khtn9_rooms/${state.cloudRoomCode}/results`).limitToLast(50).once("value")
+        .then(snap => {
+          const val = snap.val();
+          if (!val) {
+            tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-500">Chưa có học sinh nào nộp bài trong phòng này.</td></tr>`;
+            return;
+          }
+          const list = Object.values(val).sort((a, b) => (b.score - a.score) || (b.id - a.id));
+          tbody.innerHTML = list.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-bold text-slate-800">${escapeHtml(r.playerName)} <span class="text-slate-400 font-normal">(${escapeHtml(r.playerClass)})</span></td>
+              <td class="p-2.5 text-slate-600">${escapeHtml(r.deckTitle)}</td>
+              <td class="p-2.5 font-black text-emerald-700">${r.score}/${r.maxScore}</td>
+              <td class="p-2.5 text-slate-500">${escapeHtml(r.durationStr)}</td>
+            </tr>
+          `).join("");
+        })
+        .catch(() => {
+          tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-rose-600">Lỗi đọc dữ liệu (kiểm tra Rules trên Firebase).</td></tr>`;
+        });
     }
 
     function saveAttemptRecord() {
@@ -2157,6 +2917,10 @@
       const timestampStr = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) +
         " • " + now.toLocaleDateString("vi-VN");
 
+      let modeTag = state.isShuffledMode ? "🔀 Trộn đề" : "📌 Giữ nguyên";
+      if (state.isWrongOnlyMode) modeTag = "🎯 Ôn câu sai";
+      if (state.isTimedExam) modeTag += " • ⏱️ 45s";
+
       const newRecord = {
         id: Date.now(),
         attemptNumber: state.attemptRecords.length + 1,
@@ -2166,7 +2930,7 @@
         deckId: state.currentDeck.id,
         deckBadge: state.currentDeck.badge,
         deckTitle: state.currentDeck.title,
-        modeLabel: state.isShuffledMode ? "🔀 Trộn đề" : "📌 Giữ nguyên",
+        modeLabel: modeTag,
         correctCount: state.correctCount,
         totalQuestions: totalQ,
         score: state.score,
@@ -2180,8 +2944,40 @@
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.attemptRecords.slice(0, 100)));
       } catch (e) {}
 
+      pushRecordToCloud(newRecord);
       renderHistoryTable();
       return newRecord;
+    }
+
+    function exportHistoryToCsv() {
+      if (!state.attemptRecords.length) return;
+      playSfxClick();
+      const headers = ["Lan_lam", "Ho_ten", "Lop", "Chuyen_de", "Che_do", "So_cau_dung", "Tong_cau", "Diem_so", "Diem_toi_da", "Thoi_gian", "Thoi_diem"];
+      const rows = state.attemptRecords.map(r => [
+        r.attemptNumber,
+        `"${(r.playerName || "").replace(/"/g, '""')}"`,
+        `"${(r.playerClass || "").replace(/"/g, '""')}"`,
+        `"${(r.deckTitle || "").replace(/"/g, '""')}"`,
+        `"${(r.modeLabel || "").replace(/"/g, '""')}"`,
+        r.correctCount,
+        r.totalQuestions,
+        r.score,
+        r.maxScore,
+        r.durationStr,
+        `"${r.timestamp}"`
+      ].join(","));
+
+      const csvContent = "﻿" + [headers.join(","), ...rows].join("
+");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Bang_Diem_Sinh_Hoc_9_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function confirmClearHistory() {
@@ -2222,6 +3018,7 @@
       const tableWrap = document.getElementById("history-table-wrap");
       const tbody = document.getElementById("history-table-body");
       const clearBtn = document.getElementById("btn-clear-history");
+      const csvBtn = document.getElementById("btn-export-csv");
       const summaryLine = document.getElementById("history-summary-line");
 
       const total = state.attemptRecords.length;
@@ -2231,6 +3028,7 @@
         if (emptyBox) emptyBox.classList.remove("hidden");
         if (tableWrap) tableWrap.classList.add("hidden");
         if (clearBtn) clearBtn.classList.add("hidden");
+        if (csvBtn) csvBtn.classList.add("hidden");
         if (summaryLine) summaryLine.textContent = "Tự động ghi nhận số lần làm bài, điểm số, thời gian và chế độ làm bài.";
         return;
       }
@@ -2238,6 +3036,7 @@
       if (emptyBox) emptyBox.classList.add("hidden");
       if (tableWrap) tableWrap.classList.remove("hidden");
       if (clearBtn) clearBtn.classList.remove("hidden");
+      if (csvBtn) csvBtn.classList.remove("hidden");
 
       const avgPercent = Math.round(
         state.attemptRecords.reduce((acc, r) => acc + (r.correctCount / r.totalQuestions) * 100, 0) / total
@@ -2288,133 +3087,60 @@
     }
 
     // =========================================================================
-    // 4. HỆ THỐNG GIỌNG ĐỌC MC NAM TRẦM ẤM (GEMINI TTS + WEB SPEECH NAM FALLBACK)
+    // 4. HỆ THỐNG GIỌNG ĐỌC MC KHÔNG ĐỘ TRỄ (WEB SPEECH API TỐI ƯU TIẾNG VIỆT)
     // =========================================================================
-    let selectedMaleVoice = null;
-    let activeAudioPlayer = null;
+    let availableViVoices = [];
     let activeSpeechToken = 0;
-
-    function base64ToArrayBuffer(base64) {
-      const binaryString = window.atob(base64);
-      const len = binaryString.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-      return bytes.buffer;
-    }
-
-    function pcmToWav(pcm16, sampleRate) {
-      const numChannels = 1;
-      const bitsPerSample = 16;
-      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
-      const blockAlign = (numChannels * bitsPerSample) / 8;
-      const dataSize = pcm16.byteLength;
-      const buffer = new ArrayBuffer(44 + dataSize);
-      const view = new DataView(buffer);
-
-      const writeString = (offset, str) => {
-        for (let i = 0; i < str.length; i++) {
-          view.setUint8(offset + i, str.charCodeAt(i));
-        }
-      };
-
-      writeString(0, "RIFF");
-      view.setUint32(4, 36 + dataSize, true);
-      writeString(8, "WAVE");
-      writeString(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, numChannels, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, byteRate, true);
-      view.setUint16(32, blockAlign, true);
-      view.setUint16(34, bitsPerSample, true);
-      writeString(36, "data");
-      view.setUint32(40, dataSize, true);
-
-      const pcmBytes = new Uint8Array(pcm16.buffer, pcm16.byteOffset, pcm16.byteLength);
-      new Uint8Array(buffer, 44).set(pcmBytes);
-
-      return new Blob([buffer], { type: "audio/wav" });
-    }
 
     function populateMaleVoiceOptions() {
       const selectEl = document.getElementById("mc-voice-select");
       const headerSelectEl = document.getElementById("header-voice-select");
       if (!selectEl && !headerSelectEl) return;
 
-      const currentVal = state.selectedVoiceId || (selectEl && selectEl.value) || (headerSelectEl && headerSelectEl.value) || "gemini:Orus";
+      const currentVal = state.selectedVoiceId || "browser:auto-male";
       const allVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-      const viVoices = allVoices.filter(v =>
+      availableViVoices = allVoices.filter(v =>
         v.lang.toLowerCase().includes("vi") ||
         v.name.toLowerCase().includes("vietnam") ||
         v.name.toLowerCase().includes("tiếng việt")
       );
 
-      // Lọc giọng nam trên trình duyệt (ưu tiên NamMinh, loại trừ HoaiMy/Linh/Nữ)
-      const maleBrowserVoices = viVoices.filter(v => {
-        const n = v.name.toLowerCase();
-        const isFemale = n.includes("hoaimy") || n.includes("hoài my") || n.includes("linh") || n.includes("female") || n.includes("nữ");
-        return !isFemale;
-      });
-
-      const bestBrowserMale = maleBrowserVoices.find(v =>
-        v.name.toLowerCase().includes("namminh") ||
-        v.name.toLowerCase().includes("nam minh") ||
-        v.name.toLowerCase().includes("male") ||
-        v.name.toLowerCase().includes("nam")
-      ) || maleBrowserVoices[0] || viVoices[0] || null;
-
-      selectedMaleVoice = bestBrowserMale;
-
-      const builtInVoices = [
-        { val: "gemini:Orus", label: "🎙️ MC Nam Trầm Ấm - Orus (Giọng nam chuẩn)" },
-        { val: "gemini:Charon", label: "🎙️ MC Nam Ấm Áp - Charon (Giọng nam tự nhiên)" },
-        { val: "gemini:Fenrir", label: "🎙️ MC Nam Sôi Nổi - Fenrir (Giọng nam truyền cảm)" },
-        { val: "gemini:Puck", label: "🎙️ MC Nam Trẻ Trung - Puck (Giọng nam năng động)" },
-        { val: "gemini:Aoede", label: "🎙️ MC Nữ Dịu Dàng - Aoede (Giọng nữ truyền cảm)" },
-        { val: "gemini:Kore", label: "🎙️ MC Nữ Trong Trẻo - Kore (Giọng nữ sáng rõ)" }
+      const optionsList = [
+        { val: "browser:auto-male", label: "🎙️ MC Nam Trầm Ấm (Tự động giọng Việt)" },
+        { val: "browser:auto-warm", label: "🎙️ MC Nam Ấm Áp (Tốc độ vừa phải)" }
       ];
+
+      availableViVoices.forEach((v, idx) => {
+        optionsList.push({
+          val: `browser:idx:${idx}`,
+          label: `🗣️ ${v.name}`
+        });
+      });
 
       [selectEl, headerSelectEl].forEach(el => {
         if (!el) return;
         el.innerHTML = "";
-        builtInVoices.forEach(item => {
+        optionsList.forEach(item => {
           const opt = document.createElement("option");
           opt.value = item.val;
           opt.textContent = item.label;
           el.appendChild(opt);
         });
-
-        maleBrowserVoices.forEach((v, idx) => {
-          const opt = document.createElement("option");
-          opt.value = `browser:${idx}`;
-          opt.textContent = `🖥️ Giọng Hệ Thống (${v.name})`;
-          el.appendChild(opt);
-        });
-
-        const hasSaved = Array.from(el.options).some(o => o.value === currentVal);
-        el.value = hasSaved ? currentVal : "gemini:Orus";
+        const exists = Array.from(el.options).some(o => o.value === currentVal);
+        el.value = exists ? currentVal : "browser:auto-male";
       });
 
-      state.selectedVoiceId = (selectEl && selectEl.value) || (headerSelectEl && headerSelectEl.value) || "gemini:Orus";
+      state.selectedVoiceId = (selectEl && selectEl.value) || "browser:auto-male";
       updateVoiceHintLabel();
     }
 
     function updateVoiceHintLabel() {
       const hint = document.getElementById("voice-engine-hint");
       if (!hint) return;
-      const vid = state.selectedVoiceId || "gemini:Orus";
-      const isFemale = vid.includes("Aoede") || vid.includes("Kore");
-      const isGemini = vid.startsWith("gemini:");
-      if (isGemini) {
-        hint.textContent = isFemale
-          ? `Giọng nữ AI truyền cảm • Tốc độ ${state.voiceSpeed}x`
-          : `Giọng nam AI trầm ấm • Tốc độ ${state.voiceSpeed}x`;
-      } else {
-        hint.textContent = `Giọng hệ thống • Tốc độ ${state.voiceSpeed}x`;
-      }
+      const countVi = availableViVoices.length;
+      hint.textContent = countVi > 0
+        ? `Sẵn sàng (${countVi} giọng Việt) • Tốc độ ${state.voiceSpeed}x`
+        : `Giọng tổng hợp tức thì • Tốc độ ${state.voiceSpeed}x`;
     }
 
     function onVoiceSelectChange() {
@@ -2451,6 +3177,7 @@
         .replace(/2¹ = 2/g, "2 mũ 1 bằng 2")
         .replace(/2² = 4/g, "2 mũ 2 bằng 4")
         .replace(/2⁴ = 16/g, "2 mũ 4 bằng 16")
+        .replace(/2⁵ = 32/g, "2 mũ 5 bằng 32")
         .replace(/2ᵏ/g, "2 mũ k")
         .replace(/×/g, " nhân ")
         .replace(/⇒/g, ", suy ra ")
@@ -2466,7 +3193,8 @@
         .replace(/rRNA/g, "r R N A")
         .replace(/DNA/g, "D N A")
         .replace(/RNA/g, "R N A")
-        .replace(/\bP:/g, "Thế hệ bố mẹ P:")
+        .replace(/NST/g, "nhiễm sắc thể")
+        .replace(/ P:/g, "Thế hệ bố mẹ P:")
         .replace(/AaBbDd/g, "A lớn a nhỏ, B lớn b nhỏ, D lớn d nhỏ")
         .replace(/AABbdd/g, "A lớn A lớn, B lớn b nhỏ, d nhỏ d nhỏ")
         .replace(/AaBb/g, "A lớn a nhỏ, B lớn b nhỏ")
@@ -2486,22 +3214,15 @@
       if (!indicator || !statusText) return;
       if (isSpeaking) {
         indicator.classList.add("speaking");
-        statusText.textContent = labelText || "MC Nam đang nói...";
+        statusText.textContent = labelText || "MC đang đọc...";
       } else {
         indicator.classList.remove("speaking");
-        statusText.textContent = "MC Nam sẵn sàng";
+        statusText.textContent = "MC sẵn sàng";
       }
     }
 
     function stopAllSpeech() {
       activeSpeechToken++;
-      if (activeAudioPlayer) {
-        try {
-          activeAudioPlayer.pause();
-          activeAudioPlayer.src = "";
-        } catch (e) {}
-        activeAudioPlayer = null;
-      }
       if ("speechSynthesis" in window) {
         try {
           window.speechSynthesis.cancel();
@@ -2510,33 +3231,35 @@
       setMcSpeakingUI(false);
     }
 
-    function speakWithBrowserMaleFallback(cleanedText, token) {
-      if (!("speechSynthesis" in window)) {
-        setMcSpeakingUI(false);
-        return;
-      }
+    function speakVietnamese(text) {
+      state.lastSpokenText = text;
+      if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+
+      stopAllSpeech();
+      const token = activeSpeechToken;
+      const cleaned = cleanTextForSpeech(text);
+
       try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(cleanedText);
+        const utterance = new SpeechSynthesisUtterance(cleaned);
         utterance.lang = "vi-VN";
 
-        const allVoices = window.speechSynthesis.getVoices();
-        const viVoices = allVoices.filter(v =>
-          v.lang.toLowerCase().includes("vi") ||
-          v.name.toLowerCase().includes("vietnam") ||
-          v.name.toLowerCase().includes("tiếng việt")
-        );
-        const maleBrowserVoices = viVoices.filter(v => {
-          const n = v.name.toLowerCase();
-          return !(n.includes("hoaimy") || n.includes("hoài my") || n.includes("linh") || n.includes("female") || n.includes("nữ"));
-        });
+        if (!availableViVoices.length) {
+          availableViVoices = window.speechSynthesis.getVoices().filter(v =>
+            v.lang.toLowerCase().includes("vi") || v.name.toLowerCase().includes("vietnam")
+          );
+        }
 
         let chosenVoice = null;
-        if ((state.selectedVoiceId || "").startsWith("browser:")) {
-          const idx = parseInt(state.selectedVoiceId.split(":")[1], 10);
-          chosenVoice = maleBrowserVoices[idx] || selectedMaleVoice;
+        const vid = state.selectedVoiceId || "browser:auto-male";
+        if (vid.startsWith("browser:idx:")) {
+          const idx = parseInt(vid.split(":")[2], 10);
+          chosenVoice = availableViVoices[idx] || availableViVoices[0];
         } else {
-          chosenVoice = selectedMaleVoice || maleBrowserVoices[0] || viVoices[0];
+          // Ưu tiên giọng nam Việt Nam (NamMinh, Male, An...) nếu có
+          chosenVoice = availableViVoices.find(v => {
+            const n = v.name.toLowerCase();
+            return n.includes("namminh") || n.includes("nam minh") || n.includes("male") || n.includes("an");
+          }) || availableViVoices[0];
         }
 
         if (chosenVoice) {
@@ -2549,12 +3272,14 @@
           chosenVoice.name.toLowerCase().includes("male")
         );
 
-        utterance.rate = Math.max(0.85, state.voiceSpeed * 0.96);
-        utterance.pitch = isDedicatedMale ? 0.82 : 0.62;
+        utterance.rate = vid === "browser:auto-warm"
+          ? Math.max(0.82, state.voiceSpeed * 0.92)
+          : Math.max(0.85, state.voiceSpeed * 0.98);
+        utterance.pitch = isDedicatedMale ? 0.88 : 0.72;
         utterance.volume = 1.0;
 
         utterance.onstart = () => {
-          if (token === activeSpeechToken) setMcSpeakingUI(true, "MC Nam đang nói...");
+          if (token === activeSpeechToken) setMcSpeakingUI(true, "MC đang nói...");
         };
         utterance.onend = () => {
           if (token === activeSpeechToken) setMcSpeakingUI(false);
@@ -2566,106 +3291,6 @@
         window.speechSynthesis.speak(utterance);
       } catch (err) {
         setMcSpeakingUI(false);
-      }
-    }
-
-    async function speakWithGeminiMaleTTS(cleanedText, voiceName, token) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
-      const isFemaleVoice = voiceName === "Aoede" || voiceName === "Kore";
-      const promptText = isFemaleVoice
-        ? `Đọc bằng giọng nữ Việt Nam dịu dàng, truyền cảm, rõ ràng như MC chương trình khoa học: ${cleanedText}`
-        : `Đọc bằng giọng nam Việt Nam trầm ấm, truyền cảm, rõ ràng như MC chương trình khoa học: ${cleanedText}`;
-      const payload = {
-        contents: [{
-          parts: [{ text: promptText }]
-        }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: voiceName || "Orus" }
-            }
-          }
-        },
-        model: "gemini-2.5-flash-preview-tts"
-      };
-
-      const maxRetries = 2;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        if (token !== activeSpeechToken) return false;
-        try {
-          const response = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) throw new Error("TTS HTTP error");
-          const result = await response.json();
-          if (token !== activeSpeechToken) return false;
-
-          const part = result?.candidates?.[0]?.content?.parts?.[0];
-          const audioData = part?.inlineData?.data;
-          const mimeType = part?.inlineData?.mimeType;
-
-          if (audioData && mimeType && mimeType.startsWith("audio/")) {
-            const rateMatch = mimeType.match(/rate=(\d+)/);
-            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-            const pcmBuffer = base64ToArrayBuffer(audioData);
-            const pcm16 = new Int16Array(pcmBuffer);
-            const wavBlob = pcmToWav(pcm16, sampleRate);
-            const audioUrl = URL.createObjectURL(wavBlob);
-
-            const audio = new Audio(audioUrl);
-            audio.playbackRate = state.voiceSpeed;
-            activeAudioPlayer = audio;
-
-            audio.onplay = () => {
-              if (token === activeSpeechToken) setMcSpeakingUI(true, "MC Nam đang nói...");
-            };
-            audio.onended = () => {
-              URL.revokeObjectURL(audioUrl);
-              if (token === activeSpeechToken) {
-                activeAudioPlayer = null;
-                setMcSpeakingUI(false);
-              }
-            };
-            audio.onerror = () => {
-              URL.revokeObjectURL(audioUrl);
-              if (token === activeSpeechToken) setMcSpeakingUI(false);
-            };
-
-            await audio.play();
-            return true;
-          }
-          break;
-        } catch (err) {
-          if (attempt < maxRetries) {
-            await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
-          }
-        }
-      }
-      return false;
-    }
-
-    async function speakVietnamese(text) {
-      state.lastSpokenText = text;
-      if (!state.voiceEnabled) return;
-
-      stopAllSpeech();
-      const token = activeSpeechToken;
-      const cleaned = cleanTextForSpeech(text);
-      const voiceChoice = state.selectedVoiceId || "gemini:Orus";
-
-      if (voiceChoice.startsWith("gemini:")) {
-        const geminiVoiceName = voiceChoice.split(":")[1] || "Orus";
-        setMcSpeakingUI(true, "MC Nam đang đọc...");
-        const ok = await speakWithGeminiMaleTTS(cleaned, geminiVoiceName, token);
-        if (!ok && token === activeSpeechToken) {
-          speakWithBrowserMaleFallback(cleaned, token);
-        }
-      } else {
-        speakWithBrowserMaleFallback(cleaned, token);
       }
     }
 
@@ -2685,19 +3310,39 @@
 
       if (state.voiceEnabled) {
         btn.className = "px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5";
-        label.textContent = "Giọng MC: Bật";
+        label.textContent = "MC: Bật";
         icon.textContent = "🎙️";
       } else {
         stopAllSpeech();
         btn.className = "px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition flex items-center gap-1.5";
-        label.textContent = "Giọng MC: Tắt";
+        label.textContent = "MC: Tắt";
         icon.textContent = "🔇";
       }
     }
 
+    function updateAutoReadUI() {
+      const btn = document.getElementById("btn-auto-read");
+      const label = document.getElementById("auto-read-label");
+      if (!btn || !label) return;
+      if (state.autoReadQuestion) {
+        btn.className = "px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition flex items-center gap-1";
+        label.textContent = "Tự đọc đề: Bật";
+      } else {
+        btn.className = "px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1";
+        label.textContent = "Tự đọc đề: Tắt";
+      }
+    }
+
+    function toggleAutoRead() {
+      state.autoReadQuestion = !state.autoReadQuestion;
+      updateAutoReadUI();
+      saveStudentProfile();
+      playSfxClick();
+    }
+
     function testMcVoice() {
       playSfxClick();
-      speakVietnamese("Xin chào các bạn học sinh lớp 9! Tôi là MC nam đồng hành cùng các bạn trong chương trình Ôn tập Sinh học 9, môn Khoa học tự nhiên 9. Chúc các bạn đạt điểm tối đa!");
+      speakVietnamese("Xin chào các bạn học sinh lớp 9! Tôi là MC đồng hành cùng các bạn trong chương trình Ôn tập Sinh học 9, môn Khoa học tự nhiên 9. Chúc các bạn đạt điểm tối đa!");
     }
 
     function replayLastSpeech() {
@@ -2726,11 +3371,11 @@
       const label = document.getElementById("sfx-btn-label");
       const icon = document.getElementById("sfx-icon");
       if (state.sfxEnabled) {
-        if (label) label.textContent = "Hiệu ứng: Bật";
+        if (label) label.textContent = "Âm thanh";
         icon.textContent = "🔔";
         playSfxClick();
       } else {
-        if (label) label.textContent = "Hiệu ứng: Tắt";
+        if (label) label.textContent = "Tắt âm";
         icon.textContent = "🔕";
       }
     }
@@ -2851,7 +3496,7 @@
     }
 
     // =========================================================================
-    // 6. HIỂN THỊ DANH SÁCH 5 THẺ ÔN TẬP & XUẤT ĐỀ WORD (.DOCX)
+    // 6. HIỂN THỊ DANH SÁCH 6 THẺ ÔN TẬP, MODAL LÝ THUYẾT & XUẤT .DOCX CHUẨN OPENXML
     // =========================================================================
     const COLOR_STYLES = {
       emerald: {
@@ -2874,12 +3519,36 @@
         badge: "bg-amber-100 text-amber-800 border-amber-200",
         btn: "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/20"
       },
+      purple: {
+        cardBg: "from-purple-50/90 to-fuchsia-50/60 border-purple-200 hover:border-purple-400",
+        badge: "bg-purple-100 text-purple-800 border-purple-200",
+        btn: "bg-purple-600 hover:bg-purple-700 text-white shadow-purple-600/20"
+      },
       rose: {
         cardBg: "from-rose-50/90 to-pink-50/60 border-rose-200 hover:border-rose-400",
         badge: "bg-rose-100 text-rose-800 border-rose-200",
         btn: "bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white shadow-rose-600/25"
       }
     };
+
+    function openTheoryModal(deckId) {
+      playSfxClick();
+      const deck = STUDY_DECKS.find(d => d.id === deckId);
+      if (!deck) return;
+      document.getElementById("theory-modal-badge").textContent = deck.badge;
+      document.getElementById("theory-modal-title").textContent = `Tóm tắt trọng tâm: ${deck.title}`;
+      document.getElementById("theory-modal-body").innerHTML = THEORY_SUMMARIES[deckId] || "";
+      document.getElementById("theory-modal-start-btn").onclick = () => {
+        closeTheoryModal();
+        startGame(deckId, true);
+      };
+      document.getElementById("theory-modal").classList.remove("hidden");
+    }
+
+    function closeTheoryModal() {
+      playSfxClick();
+      document.getElementById("theory-modal").classList.add("hidden");
+    }
 
     function renderDeckCards() {
       const grid = document.getElementById("deck-grid");
@@ -2927,7 +3596,7 @@
             ` : ""}
           </div>
 
-          <div class="pt-3 border-t border-black/5 flex items-center gap-2">
+          <div class="pt-3 border-t border-black/5 flex items-center gap-1.5">
             <button
               onclick="startGame('${deck.id}', true)"
               class="flex-1 py-2.5 px-3 rounded-xl ${theme.btn} font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5"
@@ -2936,12 +3605,20 @@
               <span>Luyện tập</span>
             </button>
             <button
+              onclick="openTheoryModal('${deck.id}')"
+              title="Xem tóm tắt lý thuyết & công thức trọng tâm trước khi làm bài"
+              class="py-2.5 px-2.5 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs shadow-xs transition flex items-center justify-center gap-1 shrink-0"
+            >
+              <span>📖</span>
+              <span>Lý thuyết</span>
+            </button>
+            <button
               onclick="exportDeckToDocx('${deck.id}')"
-              title="Xuất toàn bộ câu hỏi và đáp án giải chi tiết của thẻ này ra file Word (.docx)"
-              class="py-2.5 px-3 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 font-bold text-xs shadow-xs transition flex items-center justify-center gap-1 shrink-0"
+              title="Xuất đề trắc nghiệm & đáp án giải chi tiết ra file Microsoft Word (.docx) chuẩn"
+              class="py-2.5 px-2.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 font-bold text-xs shadow-xs transition flex items-center justify-center gap-1 shrink-0"
             >
               <span>📄</span>
-              <span>Xuất .docx</span>
+              <span>.docx</span>
             </button>
           </div>
         `;
@@ -2949,7 +3626,8 @@
       });
     }
 
-    function exportDeckToDocx(deckId) {
+    // XUẤT FILE WORD (.DOCX) CHUẨN OPENXML QUA THƯ VIỆN DOCX.JS (KHÔNG BÁO LỖI FORMAT)
+    async function exportDeckToDocx(deckId) {
       playSfxClick();
       const deck = STUDY_DECKS.find(d => d.id === deckId);
       if (!deck) return;
@@ -2957,77 +3635,169 @@
       const questions = deck.getQuestions();
       const labels = ["A", "B", "C", "D"];
 
-      const questionsHtml = questions.map((q, idx) => {
-        const optsRows = q.options.map((opt, optIdx) => `
-          <p style="margin: 3pt 0 3pt 18pt; font-size: 12pt;">
-            <strong>${labels[optIdx]}.</strong> ${escapeHtml(opt)}
-          </p>
-        `).join("");
+      // Kiểm tra thư viện docx đã tải thành công chưa
+      if (window.docx) {
+        const { Document, Packer, Paragraph, TextRun, AlignmentType, PageBreak, BorderStyle } = window.docx;
 
-        return `
-          <div style="margin-bottom: 12pt; page-break-inside: avoid;">
-            <p style="margin: 0 0 4pt 0; font-size: 12pt;">
-              <strong>Câu ${idx + 1}</strong> <em>(${escapeHtml(q.type)} - ${escapeHtml(q.topic)})</em>: ${escapeHtml(q.question)}
-            </p>
-            ${optsRows}
-          </div>
-        `;
-      }).join("");
+        const docChildren = [
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [
+              new TextRun({
+                text: "ÔN TẬP SINH HỌC 9 (KHTN 9) - KẾT NỐI TRI THỨC VỚI CUỘC SỐNG",
+                bold: true,
+                size: 28,
+                font: "Times New Roman"
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 120 },
+            children: [
+              new TextRun({
+                text: `${deck.badge.toUpperCase()} — ${deck.title.toUpperCase()} (${questions.length} CÂU)`,
+                bold: true,
+                size: 24,
+                font: "Times New Roman"
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 240 },
+            children: [
+              new TextRun({
+                text: "Họ và tên học sinh: ..........................................................     Lớp: ..................",
+                italics: true,
+                size: 23,
+                font: "Times New Roman"
+              })
+            ]
+          }),
+          new Paragraph({
+            spacing: { before: 120, after: 140 },
+            border: { bottom: { color: "000000", space: 4, style: BorderStyle.SINGLE, size: 6 } },
+            children: [
+              new TextRun({
+                text: "PHẦN I. CÂU HỎI TRẮC NGHIỆM KHÁCH QUAN",
+                bold: true,
+                size: 25,
+                font: "Times New Roman"
+              })
+            ]
+          })
+        ];
 
-      const answersHtml = questions.map((q, idx) => `
-        <div style="margin-bottom: 10pt; page-break-inside: avoid;">
-          <p style="margin: 0 0 2pt 0; font-size: 12pt;">
-            <strong>Câu ${idx + 1}: Đáp án đúng là ${labels[q.correct]}</strong> (${escapeHtml(q.options[q.correct])})
-          </p>
-          <p style="margin: 0 0 0 14pt; font-size: 11.5pt; color: #1e293b;">
-            <em>Hướng dẫn giải:</em> ${escapeHtml(q.explanation)}
-          </p>
-        </div>
-      `).join("");
+        // Thêm từng câu hỏi và 4 phương án A, B, C, D (in đậm phương án đúng để giáo viên dễ kiểm tra)
+        questions.forEach((q, idx) => {
+          docChildren.push(
+            new Paragraph({
+              spacing: { before: 120, after: 60 },
+              keepNext: true,
+              children: [
+                new TextRun({ text: `Câu ${idx + 1}. `, bold: true, size: 24, font: "Times New Roman" }),
+                new TextRun({ text: `(${q.type} - ${q.topic}) `, italics: true, size: 22, font: "Times New Roman" }),
+                new TextRun({ text: q.question, size: 24, font: "Times New Roman" })
+              ]
+            })
+          );
 
-      const wordDocumentHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>${escapeHtml(deck.title)}</title>
-          <style>
-            @page { size: A4; margin: 2cm; }
-            body { font-family: "Times New Roman", serif; line-height: 1.4; color: #000000; }
-            h1 { font-size: 16pt; text-align: center; text-transform: uppercase; margin-bottom: 4pt; }
-            h2 { font-size: 13pt; text-align: center; font-weight: normal; margin-top: 0; margin-bottom: 14pt; }
-            h3 { font-size: 13pt; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3pt; margin-top: 16pt; }
-          </style>
-        </head>
-        <body>
-          <h1>ÔN TẬP SINH HỌC 9 (KHTN 9) • CHƯƠNG XI</h1>
-          <h2>${escapeHtml(deck.badge)} — ${escapeHtml(deck.title)} (${questions.length} câu)</h2>
-          <p style="font-size: 11.5pt; text-align: center; margin-bottom: 16pt;">
-            <strong>Họ và tên học sinh:</strong> .......................................................... &nbsp;&nbsp;&nbsp; <strong>Lớp:</strong> ..............
-          </p>
+          q.options.forEach((opt, optIdx) => {
+            const isCorrect = optIdx === q.correct;
+            docChildren.push(
+              new Paragraph({
+                indent: { left: 420 },
+                spacing: { after: 40 },
+                keepNext: optIdx < 3,
+                children: [
+                  new TextRun({
+                    text: `${labels[optIdx]}. ${opt}`,
+                    bold: isCorrect,
+                    size: 24,
+                    font: "Times New Roman"
+                  })
+                ]
+              })
+            );
+          });
+        });
 
-          <h3>PHẦN I. CÂU HỎI TRẮC NGHIỆM KHÁCH QUAN</h3>
-          ${questionsHtml}
+        // Sang trang mới cho Phần II: Đáp án & Hướng dẫn giải chi tiết
+        docChildren.push(
+          new Paragraph({
+            children: [new PageBreak()]
+          }),
+          new Paragraph({
+            spacing: { before: 80, after: 140 },
+            border: { bottom: { color: "000000", space: 4, style: BorderStyle.SINGLE, size: 6 } },
+            children: [
+              new TextRun({
+                text: "PHẦN II. ĐÁP ÁN VÀ HƯỚNG DẪN GIẢI CHI TIẾT",
+                bold: true,
+                size: 25,
+                font: "Times New Roman"
+              })
+            ]
+          })
+        );
 
-          <br clear="all" style="page-break-before: always;" />
-          <h3>PHẦN II. ĐÁP ÁN VÀ HƯỚNG DẪN GIẢI CHI TIẾT</h3>
-          ${answersHtml}
-        </body>
-        </html>
-      `;
+        questions.forEach((q, idx) => {
+          docChildren.push(
+            new Paragraph({
+              spacing: { before: 100, after: 30 },
+              keepNext: true,
+              children: [
+                new TextRun({
+                  text: `Câu ${idx + 1}: Đáp án đúng là ${labels[q.correct]} `,
+                  bold: true,
+                  size: 24,
+                  font: "Times New Roman"
+                }),
+                new TextRun({
+                  text: `(${q.options[q.correct]})`,
+                  size: 24,
+                  font: "Times New Roman"
+                })
+              ]
+            }),
+            new Paragraph({
+              indent: { left: 360 },
+              spacing: { after: 80 },
+              children: [
+                new TextRun({ text: "Hướng dẫn giải: ", bold: true, italics: true, size: 23, font: "Times New Roman" }),
+                new TextRun({ text: q.explanation, size: 23, font: "Times New Roman" })
+              ]
+            })
+          );
+        });
 
-      const blob = new Blob(["\ufeff", wordDocumentHtml], {
-        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `On_Tap_Sinh_Hoc_9_${deck.id}.docx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+        const doc = new Document({
+          sections: [{
+            properties: {
+              page: {
+                margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } // 2cm
+              }
+            },
+            children: docChildren
+          }]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `On_Tap_Sinh_Hoc_9_${deck.id}.docx`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+
+      // Fallback nếu offline không tải được CDN docx.js
+      alert("Vui lòng kết nối Internet để xuất định dạng .docx chuẩn OpenXML.");
     }
 
     function exportCurrentDeckDocx() {
@@ -3035,7 +3805,7 @@
     }
 
     // =========================================================================
-    // 7. LOGIC ĐIỀU KHIỂN LƯỢT CHƠI (TRỘN ĐỀ HOẶC GIỮ NGUYÊN THỨ TỰ)
+    // 7. LOGIC ĐIỀU KHIỂN LƯỢT CHƠI (TRỘN ĐỀ, GIỮ THỨ TỰ, LUYỆN CÂU SAI, PHÍM TẮT)
     // =========================================================================
     function shuffleArray(arr) {
       const copy = [...arr];
@@ -3077,11 +3847,43 @@
     function startTimer() {
       stopTimer();
       state.timerSeconds = 0;
-      document.getElementById("hud-timer").textContent = "00:00";
+      state.questionTimeLeft = 45;
+      updateTimerHud();
+
       state.timerInterval = setInterval(() => {
         state.timerSeconds++;
-        document.getElementById("hud-timer").textContent = formatTime(state.timerSeconds);
+        if (state.isTimedExam && !state.answered) {
+          state.questionTimeLeft--;
+          if (state.questionTimeLeft <= 0) {
+            state.questionTimeLeft = 0;
+            updateTimerHud();
+            handleQuestionTimeout();
+            return;
+          }
+        }
+        updateTimerHud();
       }, 1000);
+    }
+
+    function updateTimerHud() {
+      const timerLabel = document.getElementById("hud-timer-label");
+      const timerVal = document.getElementById("hud-timer");
+      if (state.isTimedExam) {
+        timerLabel.textContent = "Đếm ngược";
+        timerVal.textContent = `${state.questionTimeLeft}s`;
+        timerVal.className = state.questionTimeLeft <= 10
+          ? "text-base font-black text-rose-600 animate-pulse"
+          : "text-base font-black text-amber-600";
+      } else {
+        timerLabel.textContent = "Thời gian";
+        timerVal.textContent = formatTime(state.timerSeconds);
+        timerVal.className = "text-base font-black text-sky-600";
+      }
+    }
+
+    function handleQuestionTimeout() {
+      if (state.answered) return;
+      selectAnswer(-1, true);
     }
 
     function stopTimer() {
@@ -3117,6 +3919,9 @@
       const deck = STUDY_DECKS.find(d => d.id === deckId);
       if (!deck) return;
 
+      const timedCheckbox = document.getElementById("chk-timed-exam");
+      state.isTimedExam = timedCheckbox ? timedCheckbox.checked : false;
+      state.isWrongOnlyMode = false;
       state.currentDeck = deck;
       state.isShuffledMode = shouldShuffle;
       state.baseQuestions = deck.getQuestions();
@@ -3139,9 +3944,34 @@
       renderQuestion();
     }
 
+    function retryWrongQuestionsOnly() {
+      const wrongRaw = state.history.filter(h => !h.isCorrect).map(h => h.rawQuestion);
+      if (!wrongRaw.length || !state.currentDeck) return;
+      playSfxClick();
+      state.isWrongOnlyMode = true;
+      state.isShuffledMode = true;
+      state.questions = prepareQuizQuestions(wrongRaw, true);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.correctCount = 0;
+      state.answered = false;
+      state.history = [];
+
+      document.getElementById("hud-score").textContent = "0";
+      document.getElementById("hud-streak").textContent = "0";
+      document.getElementById("q-badge-mode").textContent = "🎯 Luyện lại câu sai";
+
+      showScreen("screen-quiz");
+      startTimer();
+      renderQuestion();
+    }
+
     function retrySameOrder() {
       if (!state.currentDeck || !state.baseQuestions.length) return;
       playSfxClick();
+      state.isWrongOnlyMode = false;
       state.isShuffledMode = false;
       state.questions = prepareQuizQuestions(state.baseQuestions, false);
       state.currentIndex = 0;
@@ -3172,6 +4002,9 @@
       if (!q) return;
 
       state.answered = false;
+      state.questionTimeLeft = 45;
+      updateTimerHud();
+
       document.getElementById("hud-progress").textContent = `${state.currentIndex + 1} / ${total}`;
       const percent = Math.round(((state.currentIndex + 1) / total) * 100);
       document.getElementById("progress-bar").style.width = `${percent}%`;
@@ -3206,7 +4039,11 @@
 
       const nextLabel = document.getElementById("btn-next-label");
       if (nextLabel) {
-        nextLabel.textContent = state.currentIndex === total - 1 ? "Xem kết quả tổng kết" : "Câu tiếp theo";
+        nextLabel.textContent = state.currentIndex === total - 1 ? "Xem kết quả tổng kết" : "Câu tiếp theo (Enter)";
+      }
+
+      if (state.autoReadQuestion) {
+        readCurrentQuestion();
       }
     }
 
@@ -3220,12 +4057,12 @@
       return lines[idx];
     }
 
-    function selectAnswer(selectedIdx) {
+    function selectAnswer(selectedIdx, isTimeout = false) {
       if (state.answered) return;
       state.answered = true;
 
       const q = state.questions[state.currentIndex];
-      const isCorrect = selectedIdx === q.correct;
+      const isCorrect = !isTimeout && (selectedIdx === q.correct);
       const labels = ["A", "B", "C", "D"];
 
       const optionButtons = document.querySelectorAll("#options-container button");
@@ -3267,12 +4104,14 @@
       } else {
         state.streak = 0;
         playSfxWrong();
-        mcQuote = pickNonRepeatingLine(ENCOURAGE_LINES, "lastEncourageIdx");
+        mcQuote = isTimeout
+          ? "Hết giờ mất rồi! Cùng xem nhanh đáp án đúng và hướng dẫn giải nhé!"
+          : pickNonRepeatingLine(ENCOURAGE_LINES, "lastEncourageIdx");
 
         feedbackBox.className = "mt-6 rounded-2xl p-5 border-2 border-rose-300 bg-rose-50/90 text-rose-950 animate-pop";
         feedbackAvatar.className = "w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0";
-        feedbackAvatar.textContent = "💡";
-        feedbackTitle.textContent = `Chưa chính xác! Đáp án đúng là ${labels[q.correct]}`;
+        feedbackAvatar.textContent = isTimeout ? "⏰" : "💡";
+        feedbackTitle.textContent = `${isTimeout ? "Hết thời gian!" : "Chưa chính xác!"} Đáp án đúng là ${labels[q.correct]}`;
       }
 
       document.getElementById("hud-score").textContent = state.score;
@@ -3283,8 +4122,9 @@
       feedbackBox.classList.remove("hidden");
 
       state.history.push({
+        rawQuestion: q,
         question: q.question,
-        userAnswer: `${labels[selectedIdx]}. ${q.options[selectedIdx]}`,
+        userAnswer: isTimeout ? "Hết giờ (Chưa chọn)" : `${labels[selectedIdx]}. ${q.options[selectedIdx]}`,
         correctAnswer: `${labels[q.correct]}. ${q.options[q.correct]}`,
         isCorrect,
         explanation: q.explanation
@@ -3307,42 +4147,19 @@
       }
     }
 
-    function finishQuiz() {
-      stopTimer();
-      const record = saveAttemptRecord();
-      const totalQ = state.questions.length;
-      const maxScore = totalQ * 10;
-      const ratio = state.correctCount / totalQ;
-
-      const deckAttempts = state.attemptRecords.filter(r => r.deckId === state.currentDeck.id);
-      const bestDeckScore = Math.max(...deckAttempts.map(r => r.score), state.score);
-
-      document.getElementById("result-deck-badge").textContent = `${state.currentDeck.badge} • ${state.currentDeck.title}`;
-      document.getElementById("result-player-info").textContent =
-        `Học sinh: ${state.playerName} (Lớp ${state.playerClass}) • Lần làm thứ ${record.deckAttemptNumber} ở thẻ này`;
-      document.getElementById("result-best-banner").textContent =
-        `⭐ Kỷ lục cá nhân ở thẻ này: ${bestDeckScore} / ${maxScore} điểm (Tổng ${deckAttempts.length} lần làm)`;
-
-      document.getElementById("res-score").textContent = `${state.score} / ${maxScore}`;
-      document.getElementById("res-correct").textContent = `${state.correctCount} / ${totalQ}`;
-      document.getElementById("res-max-streak").textContent = `${state.maxStreak} câu`;
-      document.getElementById("res-time").textContent = formatTime(state.timerSeconds);
-
-      let comment = "";
-      if (ratio >= 0.9) {
-        comment = `Xuất sắc ${state.playerName}! Bạn đạt ${state.score}/${maxScore} điểm (${Math.round(ratio * 100)}%). Bạn đã làm chủ hoàn toàn kiến thức chuyên đề này!`;
-        launchConfetti(110);
-      } else if (ratio >= 0.7) {
-        comment = `Rất tốt ${state.playerName}! Bạn đạt ${state.score}/${maxScore} điểm. Chỉ cần rà soát lại một vài câu sai bên dưới là bạn sẽ đạt điểm tuyệt đối!`;
-        launchConfetti(60);
-      } else {
-        comment = `Cố gắng lên ${state.playerName}! Bạn đạt ${state.score}/${maxScore} điểm. Hãy xem kỹ hướng dẫn giải từng câu bên dưới và bấm làm lại để nâng cao điểm số nhé!`;
-      }
-      document.getElementById("res-mc-comment").textContent = comment;
-
+    function renderReviewItems(filterMode = "all") {
       const reviewList = document.getElementById("review-list");
       reviewList.innerHTML = "";
-      state.history.forEach((item, idx) => {
+      const items = filterMode === "wrong"
+        ? state.history.map((item, idx) => ({ item, idx })).filter(x => !x.item.isCorrect)
+        : state.history.map((item, idx) => ({ item, idx }));
+
+      if (!items.length) {
+        reviewList.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">🎉 Tuyệt vời! Không có câu nào sai trong lượt làm này!</div>`;
+        return;
+      }
+
+      items.forEach(({ item, idx }) => {
         const div = document.createElement("div");
         div.className = `p-4 rounded-2xl border ${item.isCorrect ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200"}`;
         div.innerHTML = `
@@ -3360,10 +4177,82 @@
         `;
         reviewList.appendChild(div);
       });
+    }
 
+    function filterReviewList(mode) {
+      playSfxClick();
+      renderReviewItems(mode);
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      const record = saveAttemptRecord();
+      const totalQ = state.questions.length;
+      const maxScore = totalQ * 10;
+      const ratio = state.correctCount / totalQ;
+      const wrongCount = totalQ - state.correctCount;
+
+      const deckAttempts = state.attemptRecords.filter(r => r.deckId === state.currentDeck.id);
+      const bestDeckScore = Math.max(...deckAttempts.map(r => r.score), state.score);
+
+      document.getElementById("result-deck-badge").textContent = `${state.currentDeck.badge} • ${state.currentDeck.title}`;
+      document.getElementById("result-player-info").textContent =
+        `Học sinh: ${state.playerName} (Lớp ${state.playerClass}) • Lần làm thứ ${record.deckAttemptNumber} ở thẻ này`;
+      document.getElementById("result-best-banner").textContent =
+        `⭐ Kỷ lục cá nhân ở thẻ này: ${bestDeckScore} / ${maxScore} điểm (Tổng ${deckAttempts.length} lần làm)`;
+
+      document.getElementById("res-score").textContent = `${state.score} / ${maxScore}`;
+      document.getElementById("res-correct").textContent = `${state.correctCount} / ${totalQ}`;
+      document.getElementById("res-max-streak").textContent = `${state.maxStreak} câu`;
+      document.getElementById("res-time").textContent = formatTime(state.timerSeconds);
+
+      // Hiện nút luyện lại riêng câu sai nếu có câu sai
+      const wrongBtn = document.getElementById("btn-retry-wrong");
+      const wrongBtnLabel = document.getElementById("btn-retry-wrong-label");
+      if (wrongCount > 0) {
+        wrongBtn.classList.remove("hidden");
+        wrongBtnLabel.textContent = `Luyện lại ${wrongCount} câu sai`;
+      } else {
+        wrongBtn.classList.add("hidden");
+      }
+
+      let comment = "";
+      if (ratio >= 0.9) {
+        comment = `Xuất sắc ${state.playerName}! Bạn đạt ${state.score}/${maxScore} điểm (${Math.round(ratio * 100)}%). Bạn đã làm chủ hoàn toàn kiến thức chuyên đề này!`;
+        launchConfetti(110);
+      } else if (ratio >= 0.7) {
+        comment = `Rất tốt ${state.playerName}! Bạn đạt ${state.score}/${maxScore} điểm. Chỉ cần luyện lại ${wrongCount} câu sai bên dưới là bạn sẽ đạt điểm tuyệt đối!`;
+        launchConfetti(60);
+      } else {
+        comment = `Cố gắng lên ${state.playerName}! Bạn đạt ${state.score}/${maxScore} điểm. Hãy xem kỹ hướng dẫn giải từng câu bên dưới và bấm làm lại để nâng cao điểm số nhé!`;
+      }
+      document.getElementById("res-mc-comment").textContent = comment;
+
+      renderReviewItems("all");
       showScreen("screen-result");
       speakVietnamese(comment);
     }
+
+    // Hỗ trợ phím tắt thông minh khi đang làm bài
+    document.addEventListener("keydown", (e) => {
+      const quizScreen = document.getElementById("screen-quiz");
+      if (!quizScreen || quizScreen.classList.contains("hidden")) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+
+      const key = e.key.toUpperCase();
+      if (!state.answered) {
+        if (key === "1" || key === "A") selectAnswer(0);
+        else if (key === "2" || key === "B") selectAnswer(1);
+        else if (key === "3" || key === "C") selectAnswer(2);
+        else if (key === "4" || key === "D") selectAnswer(3);
+        else if (key === "R") readCurrentQuestion();
+      } else {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          nextQuestion();
+        }
+      }
+    });
 
     // Khởi tạo dữ liệu khi tải trang
     window.addEventListener("DOMContentLoaded", () => {
