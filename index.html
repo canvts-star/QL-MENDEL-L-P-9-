@@ -712,55 +712,570 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: BIO CALCULATOR TOOLS ==================== -->
+    <!-- ==================== TAB 5: BIO CALCULATOR & FORMULA HANDBOOK ==================== -->
     <section id="tab-tools" class="tab-section hidden space-y-6 animate-fade">
       <div class="glass-card rounded-2xl p-6">
-        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Công cụ Tính nhanh Bài tập Chuyên Sinh 9</h2>
-        <p class="text-sm text-slate-500 mb-6">Kiểm tra nhanh kết quả các dạng toán trọng tâm: Cấu trúc DNA – Tái bản – Phiên mã – Dịch mã và Nguyên phân – Giảm phân.</p>
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Công cụ & Sổ tay Công thức Chuyên Sinh 9</h2>
+            <p class="text-sm text-slate-500">Máy tính kiểm tra nhanh kết quả kết hợp hệ thống công thức trọng tâm: Bài tập Phân tử, 6 phép lai cơ bản của Mendel và Bài tập Tế bào.</p>
+          </div>
+        </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- DNA Calculator -->
-          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70 space-y-4">
-            <div class="flex items-center gap-2 text-emerald-800 font-bold">
-              <i data-lucide="dna" class="w-5 h-5"></i>
-              <h3>1. Máy tính Cấu trúc DNA & Dịch mã (Bài 38–40)</h3>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tổng số Nucleotide (N)</label>
-                <input id="calc-dna-n" type="number" value="2400" min="20" step="20" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+        <!-- Sub-navigation pills -->
+        <div class="flex flex-wrap gap-2 p-1.5 bg-slate-100 rounded-xl mb-6" role="tablist">
+          <button type="button" data-tool-sub="calc" class="tool-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="calculator" class="w-4 h-4"></i>
+            <span>Máy tính nhanh</span>
+          </button>
+          <button type="button" data-tool-sub="molecular" class="tool-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white transition flex items-center gap-1.5">
+            <i data-lucide="dna" class="w-4 h-4"></i>
+            <span>CT Bài tập Phân tử</span>
+          </button>
+          <button type="button" data-tool-sub="mendel" class="tool-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white transition flex items-center gap-1.5">
+            <i data-lucide="sprout" class="w-4 h-4"></i>
+            <span>6 Phép lai Mendel</span>
+          </button>
+          <button type="button" data-tool-sub="cell" class="tool-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white transition flex items-center gap-1.5">
+            <i data-lucide="git-fork" class="w-4 h-4"></i>
+            <span>CT Bài tập Tế bào</span>
+          </button>
+        </div>
+
+        <!-- ========== SUB-PANEL 1: CALCULATORS ========== -->
+        <div id="tool-panel-calc" class="tool-sub-panel space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- DNA Calculator -->
+            <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70 space-y-4">
+              <div class="flex items-center gap-2 text-emerald-800 font-bold">
+                <i data-lucide="dna" class="w-5 h-5"></i>
+                <h3>1. Máy tính Cấu trúc DNA & Dịch mã (Bài 38–40)</h3>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tỉ lệ %A (từ 1 đến 49%)</label>
-                <input id="calc-dna-a" type="number" value="20" min="1" max="49" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tổng số Nucleotide (N)</label>
+                  <input id="calc-dna-n" type="number" value="2400" min="20" step="20" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tỉ lệ %A (từ 1 đến 49%)</label>
+                  <input id="calc-dna-a" type="number" value="20" min="1" max="49" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                </div>
               </div>
+              <button id="btn-calc-dna" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Tính thông số DNA & Polypeptide</button>
+              <div id="calc-dna-result" class="grid grid-cols-2 gap-2.5 text-xs"></div>
             </div>
-            <button id="btn-calc-dna" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Tính thông số DNA & Polypeptide</button>
-            <div id="calc-dna-result" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+
+            <!-- Mitosis / Meiosis Calculator -->
+            <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70 space-y-4">
+              <div class="flex items-center gap-2 text-blue-800 font-bold">
+                <i data-lucide="git-fork" class="w-5 h-5"></i>
+                <h3>2. Máy tính Nguyên phân & Giảm phân (Bài 43)</h3>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Bộ NST (2n)</label>
+                  <input id="calc-cell-2n" type="number" value="8" min="2" step="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Số TB ban đầu (a)</label>
+                  <input id="calc-cell-a" type="number" value="3" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Số lần NP (k)</label>
+                  <input id="calc-cell-k" type="number" value="4" min="1" max="15" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                </div>
+              </div>
+              <button id="btn-calc-cell" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">Tính kết quả Phân bào</button>
+              <div id="calc-cell-result" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+            </div>
           </div>
 
-          <!-- Mitosis / Meiosis Calculator -->
-          <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/70 space-y-4">
-            <div class="flex items-center gap-2 text-blue-800 font-bold">
-              <i data-lucide="git-fork" class="w-5 h-5"></i>
-              <h3>2. Máy tính Nguyên phân & Giảm phân (Bài 43)</h3>
+          <!-- Quick Jump Cards to Formula Sheets -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <button type="button" data-tool-jump="molecular" class="text-left p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 transition group">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold uppercase tracking-wide text-emerald-700">Bài 38 – 40</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-600 group-hover:translate-x-0.5 transition"></i>
+              </div>
+              <div class="font-bold text-slate-900 text-sm">Công thức Bài tập Phân tử</div>
+              <p class="text-xs text-slate-600 mt-1">Cấu trúc DNA, Tái bản, Phiên mã RNA & Dịch mã chuỗi polypeptide.</p>
+            </button>
+            <button type="button" data-tool-jump="mendel" class="text-left p-4 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-50 transition group">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold uppercase tracking-wide text-amber-700">Bài 37</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-amber-600 group-hover:translate-x-0.5 transition"></i>
+              </div>
+              <div class="font-bold text-slate-900 text-sm">6 Phép lai cơ bản của Mendel</div>
+              <p class="text-xs text-slate-600 mt-1">Bảng 6 phép lai trội hoàn toàn, sơ đồ lai nhanh & mở rộng 2 cặp tính trạng.</p>
+            </button>
+            <button type="button" data-tool-jump="cell" class="text-left p-4 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-50 transition group">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold uppercase tracking-wide text-blue-700">Bài 42 – 43</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-blue-600 group-hover:translate-x-0.5 transition"></i>
+              </div>
+              <div class="font-bold text-slate-900 text-sm">Công thức Bài tập Tế bào</div>
+              <p class="text-xs text-slate-600 mt-1">Diễn biến NST – Chromatid – Tâm động, Nguyên phân, Giảm phân & Thụ tinh.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- ========== SUB-PANEL 2: MOLECULAR BIOLOGY FORMULAS ========== -->
+        <div id="tool-panel-molecular" class="tool-sub-panel hidden space-y-5">
+          <!-- Unit Conversion Banner -->
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+              <i data-lucide="ruler" class="w-4 h-4 text-emerald-600"></i>
+              <span>Quy đổi đơn vị chiều dài bắt buộc nhớ:</span>
             </div>
-            <div class="grid grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Bộ NST (2n)</label>
-                <input id="calc-cell-2n" type="number" value="8" min="2" step="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+            <div class="flex flex-wrap gap-2 text-xs font-mono font-bold text-emerald-800">
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">1 µm = 10<sup>4</sup> Å = 10<sup>3</sup> nm</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">1 nm = 10 Å</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">1 mm = 10<sup>7</sup> Å</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">1 Nu = 3,4 Å ; 300 amu</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- 1. Cấu trúc DNA -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="font-extrabold text-emerald-800 text-sm sm:text-base">I. Cấu trúc phân tử DNA (Gene)</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Bài 38</span>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Số TB ban đầu (a)</label>
-                <input id="calc-cell-a" type="number" value="3" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Số lần NP (k)</label>
-                <input id="calc-cell-k" type="number" value="4" min="1" max="15" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tổng số nucleotide (N)</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">N = 2A + 2G = 20C = 2L / 3,4</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Chiều dài phân tử DNA (L, đơn vị Å)</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">L = (N / 2) × 3,4 = C × 34</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số chu kì xoắn (C) & Khối lượng (M)</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">C = N / 20 ; M = N × 300 (amu)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Nguyên tắc bổ sung (NTBS)</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">A = T ; G = C ; %A + %G = 50%</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tương quan 2 mạch đơn</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">A = A<sub>1</sub> + T<sub>1</sub> ; %A = (%A<sub>1</sub> + %A<sub>2</sub>) / 2</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số liên kết hydrogen (H)</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">H = 2A + 3G = N + G</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Liên kết hóa trị (giữa các Nu / tổng)</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">HT<sub>giữa Nu</sub> = N − 2 ; HT<sub>tổng</sub> = 2N − 2</code>
+                </div>
               </div>
             </div>
-            <button id="btn-calc-cell" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">Tính kết quả Phân bào</button>
-            <div id="calc-cell-result" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+
+            <!-- 2. Tái bản DNA -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="font-extrabold text-teal-800 text-sm sm:text-base">II. Tái bản DNA (a phân tử tái bản x lần)</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Bài 39</span>
+              </div>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tổng số phân tử DNA con tạo thành</span>
+                  <code class="font-bold text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × 2<sup>x</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số DNA con hoàn toàn mới (x ≥ 1)</span>
+                  <code class="font-bold text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × (2<sup>x</sup> − 2)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số DNA con còn 1 mạch cũ (bán bảo toàn)</span>
+                  <code class="font-bold text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">Luôn bằng 2a</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tổng số Nu môi trường cung cấp</span>
+                  <code class="font-bold text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">N<sub>mt</sub> = a × N × (2<sup>x</sup> − 1)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số Nu từng loại môi trường cung cấp</span>
+                  <code class="font-bold text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">A<sub>mt</sub> = a × A × (2<sup>x</sup> − 1)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Liên kết H bị phá vỡ / hình thành</span>
+                  <code class="font-bold text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">H<sub>phá</sub> = a·H·(2<sup>x</sup>−1) ; H<sub>tạo</sub> = a·H·2<sup>x</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Liên kết hóa trị hình thành thêm</span>
+                  <code class="font-bold text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">HT<sub>tạo</sub> = a × (N − 2) × (2<sup>x</sup> − 1)</code>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Phiên mã -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="font-extrabold text-indigo-800 text-sm sm:text-base">III. Phiên mã tổng hợp RNA (k lần)</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Bài 39</span>
+              </div>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số ribonucleotide của 1 phân tử mRNA</span>
+                  <code class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-slate-200">rN = N / 2 = rA + rU + rG + rC</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Chiều dài & Khối lượng mRNA</span>
+                  <code class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-slate-200">L<sub>mRNA</sub> = rN × 3,4 = L<sub>DNA</sub> ; M = rN × 300</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>NTBS giữa mạch gốc DNA và mRNA</span>
+                  <code class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-slate-200">rA=T<sub>g</sub> ; rU=A<sub>g</sub> ; rG=C<sub>g</sub> ; rC=G<sub>g</sub></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tương quan với 2 mạch của gene</span>
+                  <code class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-slate-200">A = T = rA + rU ; G = C = rG + rC</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Ribonu môi trường cung cấp (k lần)</span>
+                  <code class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-slate-200">rN<sub>mt</sub> = k × rN ; rA<sub>mt</sub> = k × rA</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Liên kết hóa trị hình thành trên k mRNA</span>
+                  <code class="font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-slate-200">HT<sub>tạo</sub> = k × (rN − 1)</code>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Dịch mã -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="font-extrabold text-purple-800 text-sm sm:text-base">IV. Dịch mã – Tổng hợp Chuỗi Polypeptide</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">Bài 40</span>
+              </div>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tổng số bộ ba (codon) trên mRNA</span>
+                  <code class="font-bold text-purple-700 bg-white px-2 py-0.5 rounded border border-slate-200">Số codon = rN / 3 = N / 6</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số aa môi trường cung cấp (1 chuỗi)</span>
+                  <code class="font-bold text-purple-700 bg-white px-2 py-0.5 rounded border border-slate-200">aa<sub>mt</sub> = (rN / 3) − 1 = (N / 6) − 1</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số aa trong protein hoàn chỉnh (bỏ Met)</span>
+                  <code class="font-bold text-purple-700 bg-white px-2 py-0.5 rounded border border-slate-200">aa<sub>pr</sub> = (rN / 3) − 2 = (N / 6) − 2</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số liên kết peptide / H<sub>2</sub>O giải phóng</span>
+                  <code class="font-bold text-purple-700 bg-white px-2 py-0.5 rounded border border-slate-200">H<sub>2</sub>O = (N / 6) − 2 ; lk peptide<sub>pr</sub> = (N / 6) − 3</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Có n ribosome trượt qua k mRNA (p = k·n)</span>
+                  <code class="font-bold text-purple-700 bg-white px-2 py-0.5 rounded border border-slate-200">Tổng aa<sub>mt</sub> = p × [(N / 6) − 1]</code>
+                </div>
+                <div class="p-2.5 rounded-lg bg-purple-50 border border-purple-200 text-xs text-purple-900">
+                  <strong>Lưu ý hay bẫy:</strong> 1 bộ ba kết thúc (UAA, UAG, UGA) không mã hóa amino acid; bộ ba mở đầu (AUG) mã hóa Met nhưng bị cắt bỏ khi hình thành protein hoàn chỉnh.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== SUB-PANEL 3: 6 BASIC MENDEL CROSSES ========== -->
+        <div id="tool-panel-mendel" class="tool-sub-panel hidden space-y-5">
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-sm text-amber-950">
+              <strong>Quy ước (Trội hoàn toàn):</strong> Allele <strong>A</strong> quy định tính trạng trội hoàn toàn so với allele <strong>a</strong> quy định tính trạng lặn.
+            </div>
+            <span class="text-xs font-bold text-amber-800 bg-white px-3 py-1 rounded-full border border-amber-200 self-start sm:self-auto">Bấm vào từng dòng để xem sơ đồ lai</span>
+          </div>
+
+          <!-- Interactive 6 Crosses Table -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="py-3 px-3 font-extrabold text-center w-12">STT</th>
+                  <th class="py-3 px-3 font-extrabold">Phép lai (P)</th>
+                  <th class="py-3 px-3 font-extrabold">Giao tử (G<sub>P</sub>)</th>
+                  <th class="py-3 px-3 font-extrabold">Tỉ lệ kiểu gene (F<sub>1</sub>)</th>
+                  <th class="py-3 px-3 font-extrabold">Tỉ lệ kiểu hình (F<sub>1</sub>)</th>
+                  <th class="py-3 px-3 font-extrabold">Dấu hiệu nhận biết nhanh</th>
+                </tr>
+              </thead>
+              <tbody id="mendel-6-tbody" class="divide-y divide-slate-100">
+                <tr data-cross="0" class="mendel-row cursor-pointer hover:bg-amber-50/70 transition bg-amber-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500">1</td>
+                  <td class="py-3 px-3 font-mono font-extrabold text-emerald-700">AA × AA</td>
+                  <td class="py-3 px-3 font-mono text-slate-700">A &nbsp;|&nbsp; A</td>
+                  <td class="py-3 px-3 font-mono font-bold text-slate-800">100% AA</td>
+                  <td class="py-3 px-3 font-bold text-emerald-700">100% Trội</td>
+                  <td class="py-3 px-3 text-slate-600">Đồng tính trội, thuần chủng</td>
+                </tr>
+                <tr data-cross="1" class="mendel-row cursor-pointer hover:bg-amber-50/70 transition">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500">2</td>
+                  <td class="py-3 px-3 font-mono font-extrabold text-emerald-700">AA × Aa</td>
+                  <td class="py-3 px-3 font-mono text-slate-700">A &nbsp;|&nbsp; ½A : ½a</td>
+                  <td class="py-3 px-3 font-mono font-bold text-slate-800">1 AA : 1 Aa</td>
+                  <td class="py-3 px-3 font-bold text-emerald-700">100% Trội</td>
+                  <td class="py-3 px-3 text-slate-600">Đồng tính trội (2 kiểu gene)</td>
+                </tr>
+                <tr data-cross="2" class="mendel-row cursor-pointer hover:bg-amber-50/70 transition">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500">3</td>
+                  <td class="py-3 px-3 font-mono font-extrabold text-emerald-700">AA × aa</td>
+                  <td class="py-3 px-3 font-mono text-slate-700">A &nbsp;|&nbsp; a</td>
+                  <td class="py-3 px-3 font-mono font-bold text-slate-800">100% Aa</td>
+                  <td class="py-3 px-3 font-bold text-emerald-700">100% Trội</td>
+                  <td class="py-3 px-3 text-slate-600">Lai thuần chủng tương phản (F<sub>1</sub> dị hợp)</td>
+                </tr>
+                <tr data-cross="3" class="mendel-row cursor-pointer hover:bg-amber-50/70 transition">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500">4</td>
+                  <td class="py-3 px-3 font-mono font-extrabold text-amber-700">Aa × Aa</td>
+                  <td class="py-3 px-3 font-mono text-slate-700">½A : ½a &nbsp;|&nbsp; ½A : ½a</td>
+                  <td class="py-3 px-3 font-mono font-bold text-slate-800">1 AA : 2 Aa : 1 aa</td>
+                  <td class="py-3 px-3 font-bold text-amber-700">3 Trội : 1 Lặn</td>
+                  <td class="py-3 px-3 text-slate-600"><strong>Tỉ lệ 3:1</strong> → P đều dị hợp (Aa × Aa)</td>
+                </tr>
+                <tr data-cross="4" class="mendel-row cursor-pointer hover:bg-amber-50/70 transition">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500">5</td>
+                  <td class="py-3 px-3 font-mono font-extrabold text-blue-700">Aa × aa</td>
+                  <td class="py-3 px-3 font-mono text-slate-700">½A : ½a &nbsp;|&nbsp; a</td>
+                  <td class="py-3 px-3 font-mono font-bold text-slate-800">1 Aa : 1 aa</td>
+                  <td class="py-3 px-3 font-bold text-blue-700">1 Trội : 1 Lặn</td>
+                  <td class="py-3 px-3 text-slate-600"><strong>Phép lai phân tích</strong> → tỉ lệ 1:1</td>
+                </tr>
+                <tr data-cross="5" class="mendel-row cursor-pointer hover:bg-amber-50/70 transition">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500">6</td>
+                  <td class="py-3 px-3 font-mono font-extrabold text-slate-700">aa × aa</td>
+                  <td class="py-3 px-3 font-mono text-slate-700">a &nbsp;|&nbsp; a</td>
+                  <td class="py-3 px-3 font-mono font-bold text-slate-800">100% aa</td>
+                  <td class="py-3 px-3 font-bold text-slate-700">100% Lặn</td>
+                  <td class="py-3 px-3 text-slate-600">Đồng tính lặn</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Interactive Cross Detail Viewer -->
+          <div id="mendel-cross-detail" class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 space-y-2 text-xs sm:text-sm"></div>
+
+          <!-- Extension: 2-Trait Independent Assortment & n-Heterozygous Formulas -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <h3 class="font-extrabold text-amber-800 text-sm sm:text-base border-b border-slate-100 pb-2">Mở rộng: Tách tỉ lệ Lai 2 cặp tính trạng (PLĐL)</h3>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tỉ lệ 9 : 3 : 3 : 1 = (3:1)(3:1)</span>
+                  <code class="font-bold text-amber-700 bg-white px-2 py-0.5 rounded border border-slate-200">AaBb × AaBb</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tỉ lệ 3 : 3 : 1 : 1 = (3:1)(1:1)</span>
+                  <code class="font-bold text-amber-700 bg-white px-2 py-0.5 rounded border border-slate-200">AaBb × Aabb (hoặc aaBb)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tỉ lệ 1 : 1 : 1 : 1 = (1:1)(1:1)</span>
+                  <code class="font-bold text-amber-700 bg-white px-2 py-0.5 rounded border border-slate-200">AaBb × aabb hoặc Aabb × aaBb</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tỉ lệ 3 : 1 = (3:1)(100%)</span>
+                  <code class="font-bold text-amber-700 bg-white px-2 py-0.5 rounded border border-slate-200">AaBB × AaBb ; Aabb × Aabb...</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <h3 class="font-extrabold text-emerald-800 text-sm sm:text-base border-b border-slate-100 pb-2">Công thức tổng quát với n cặp gene dị hợp (PLĐL)</h3>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số loại giao tử tối đa</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">2<sup>n</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Khi tự thụ phấn: Số tổ hợp giao tử</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">4<sup>n</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số loại kiểu gene / Số loại kiểu hình</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">KG = 3<sup>n</sup> ; KH = 2<sup>n</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tỉ lệ kiểu hình trội cả n tính trạng</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">(3/4)<sup>n</sup> ; Lặn hết = (1/4)<sup>n</sup></code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== SUB-PANEL 4: CELL DIVISION FORMULAS ========== -->
+        <div id="tool-panel-cell" class="tool-sub-panel hidden space-y-5">
+          <!-- Stage-by-stage Table -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <h3 class="font-extrabold text-blue-800 text-sm sm:text-base">I. Bảng diễn biến NST – Chromatid – Tâm động trong 1 tế bào (2n)</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">Hay hỏi nhất đề Chuyên</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                    <th class="py-2.5 px-3 font-extrabold">Quá trình</th>
+                    <th class="py-2.5 px-3 font-extrabold">Kì phân bào</th>
+                    <th class="py-2.5 px-3 font-extrabold">Số NST & Trạng thái</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Số Chromatid</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Số Tâm động</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <tr>
+                    <td rowspan="4" class="py-2.5 px-3 font-extrabold text-emerald-700 bg-emerald-50/40 align-middle">Nguyên phân</td>
+                    <td class="py-2.5 px-3 font-semibold">Kì đầu</td>
+                    <td class="py-2.5 px-3 font-mono">2n (kép)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">4n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">2n</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Kì giữa</td>
+                    <td class="py-2.5 px-3 font-mono">2n (kép, xếp 1 hàng)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">4n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">2n</td>
+                  </tr>
+                  <tr class="bg-amber-50/50">
+                    <td class="py-2.5 px-3 font-semibold">Kì sau</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-amber-800">4n (đơn)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-extrabold text-rose-600">0</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">4n</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Kì cuối (mỗi TB con)</td>
+                    <td class="py-2.5 px-3 font-mono">2n (đơn)</td>
+                    <td class="py-2.5 px-3 text-center font-mono">0</td>
+                    <td class="py-2.5 px-3 text-center font-mono">2n</td>
+                  </tr>
+                  <tr>
+                    <td rowspan="4" class="py-2.5 px-3 font-extrabold text-blue-700 bg-blue-50/40 align-middle">Giảm phân I</td>
+                    <td class="py-2.5 px-3 font-semibold">Kì đầu I</td>
+                    <td class="py-2.5 px-3 font-mono">2n (kép, tiếp hợp)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">4n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">2n</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Kì giữa I</td>
+                    <td class="py-2.5 px-3 font-mono">2n (kép, xếp 2 hàng)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">4n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">2n</td>
+                  </tr>
+                  <tr class="bg-blue-50/50">
+                    <td class="py-2.5 px-3 font-semibold">Kì sau I</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-blue-800">2n (kép, phân li)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-extrabold text-blue-700">4n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">2n</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Kì cuối I (mỗi TB con)</td>
+                    <td class="py-2.5 px-3 font-mono">n (kép)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">2n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">n</td>
+                  </tr>
+                  <tr>
+                    <td rowspan="4" class="py-2.5 px-3 font-extrabold text-purple-700 bg-purple-50/40 align-middle">Giảm phân II</td>
+                    <td class="py-2.5 px-3 font-semibold">Kì đầu II</td>
+                    <td class="py-2.5 px-3 font-mono">n (kép)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">2n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">n</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Kì giữa II</td>
+                    <td class="py-2.5 px-3 font-mono">n (kép, xếp 1 hàng)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">2n</td>
+                    <td class="py-2.5 px-3 text-center font-mono">n</td>
+                  </tr>
+                  <tr class="bg-amber-50/50">
+                    <td class="py-2.5 px-3 font-semibold">Kì sau II</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-purple-800">2n (đơn)</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-extrabold text-rose-600">0</td>
+                    <td class="py-2.5 px-3 text-center font-mono font-bold">2n</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold">Kì cuối II (mỗi TB con)</td>
+                    <td class="py-2.5 px-3 font-mono">n (đơn)</td>
+                    <td class="py-2.5 px-3 text-center font-mono">0</td>
+                    <td class="py-2.5 px-3 text-center font-mono">n</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mitosis vs Meiosis Formulas Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- II. Nguyên phân -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="font-extrabold text-emerald-800 text-sm sm:text-base">II. Công thức Nguyên phân (a tế bào, k lần)</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">2n không đổi</span>
+              </div>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tổng số tế bào con tạo thành</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × 2<sup>k</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tổng số NST trong các tế bào con</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × 2n × 2<sup>k</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số NST đơn tương đương MT cung cấp</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × 2n × (2<sup>k</sup> − 1)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số NST đơn hoàn toàn mới (k ≥ 1)</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × 2n × (2<sup>k</sup> − 2)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số thoi phân bào hình thành</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × (2<sup>k</sup> − 1)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số TB tham gia ở lần nguyên phân thứ k</span>
+                  <code class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">a × 2<sup>k−1</sup></code>
+                </div>
+              </div>
+            </div>
+
+            <!-- III. Giảm phân & Thụ tinh -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="font-extrabold text-blue-800 text-sm sm:text-base">III. Giảm phân & Thụ tinh (m TB sinh dục chín)</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">2n → n</span>
+              </div>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Tổng số tế bào con (n) tạo thành</span>
+                  <code class="font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">4m</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>m TB sinh tinh → Tinh trùng</span>
+                  <code class="font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">4m tinh trùng (n)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>m TB sinh trứng → Trứng & Thể cực</span>
+                  <code class="font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">m trứng + 3m thể cực</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số NST môi trường cung cấp cho GP</span>
+                  <code class="font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">m × 2n (nhân đôi 1 lần)</code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Số loại giao tử tối đa (không TĐC)</span>
+                  <code class="font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">2<sup>n</sup> ; Số tổ hợp = 4<sup>n</sup></code>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 gap-2">
+                  <span>Hiệu suất thụ tinh (H%)</span>
+                  <code class="font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">H = (Số hợp tử / Tổng giao tử) × 100%</code>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -3904,6 +4419,62 @@
       // Calculators
       document.getElementById('btn-calc-dna').addEventListener('click', runDnaCalculator);
       document.getElementById('btn-calc-cell').addEventListener('click', runCellCalculator);
+
+      // Tool Sub-tabs (Calculators & Formula Handbooks)
+      const MENDEL_CROSS_DETAILS = [
+        { p: 'AA (Trội) × AA (Trội)', g: 'G_P: 100% A  ×  100% A', f1: 'F1: 100% AA (100% Trội)', note: 'Hai cơ thể đồng hợp trội lai với nhau luôn cho đời con đồng tính trội và thuần chủng (ổn định qua các thế hệ).' },
+        { p: 'AA (Trội) × Aa (Trội)', g: 'G_P: 100% A  ×  (½ A : ½ a)', f1: 'F1: ½ AA : ½ Aa (100% Trội)', note: 'Đời con đồng tính trội nhưng có 2 kiểu gene tỉ lệ 1 : 1. Khi cho F1 tự thụ phấn, nhóm Aa sẽ phân tính ở F2.' },
+        { p: 'AA (Trội) × aa (Lặn)', g: 'G_P: 100% A  ×  100% a', f1: 'F1: 100% Aa (100% Trội)', note: 'Phép lai giữa 2 dòng thuần chủng tương phản. Đời F1 đồng tính mang tính trạng trội và 100% dị hợp tử.' },
+        { p: 'Aa (Trội) × Aa (Trội)', g: 'G_P: (½ A : ½ a)  ×  (½ A : ½ a)', f1: 'F1: ¼ AA : ½ Aa : ¼ aa (3 Trội : 1 Lặn)', note: 'Tỉ lệ vàng 3 : 1 của quy luật phân li Mendel. Thấy đời con xuất hiện tỉ lệ 3 trội : 1 lặn → khẳng định ngay P đều dị hợp (Aa × Aa).' },
+        { p: 'Aa (Trội) × aa (Lặn)', g: 'G_P: (½ A : ½ a)  ×  100% a', f1: 'F1: ½ Aa : ½ aa (1 Trội : 1 Lặn)', note: 'Phép lai phân tích cá thể trội không thuần chủng. Thấy tỉ lệ 1 trội : 1 lặn → xác định ngay P là Aa × aa.' },
+        { p: 'aa (Lặn) × aa (Lặn)', g: 'G_P: 100% a  ×  100% a', f1: 'F1: 100% aa (100% Lặn)', note: 'Hai cá thể mang tính trạng lặn lai với nhau chỉ cho đời con 100% đồng hợp lặn.' }
+      ];
+
+      function renderMendelCrossDetail(idx) {
+        const d = MENDEL_CROSS_DETAILS[idx] || MENDEL_CROSS_DETAILS[0];
+        const box = document.getElementById('mendel-cross-detail');
+        if (!box) return;
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-amber-900">Sơ đồ lai chi tiết — Phép lai số ${idx + 1}</span>
+            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800">${d.p}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1 font-mono text-xs">
+            <div class="p-2.5 rounded-xl bg-white border border-amber-100"><span class="text-slate-400 block font-sans font-bold mb-0.5">Bố mẹ (P)</span><strong class="text-slate-900">${d.p}</strong></div>
+            <div class="p-2.5 rounded-xl bg-white border border-amber-100"><span class="text-slate-400 block font-sans font-bold mb-0.5">Giao tử</span><strong class="text-slate-900">${d.g}</strong></div>
+            <div class="p-2.5 rounded-xl bg-white border border-amber-100"><span class="text-slate-400 block font-sans font-bold mb-0.5">Đời con</span><strong class="text-emerald-700">${d.f1}</strong></div>
+          </div>
+          <p class="text-xs text-slate-700 pt-1"><strong>Mẹo giải nhanh:</strong> ${d.note}</p>
+        `;
+        document.querySelectorAll('.mendel-row').forEach(r => {
+          r.classList.toggle('bg-amber-50/70', Number(r.dataset.cross) === idx);
+          r.classList.toggle('bg-amber-50/40', false);
+        });
+      }
+
+      function switchToolSubTab(sub) {
+        document.querySelectorAll('.tool-sub-panel').forEach(p => p.classList.add('hidden'));
+        const target = document.getElementById('tool-panel-' + sub);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.tool-sub-btn').forEach(btn => {
+          const active = btn.dataset.toolSub === sub;
+          btn.className = active
+            ? 'tool-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5'
+            : 'tool-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white transition flex items-center gap-1.5';
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.querySelectorAll('.tool-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchToolSubTab(btn.dataset.toolSub));
+      });
+      document.querySelectorAll('[data-tool-jump]').forEach(btn => {
+        btn.addEventListener('click', () => switchToolSubTab(btn.dataset.toolJump));
+      });
+      document.querySelectorAll('.mendel-row').forEach(row => {
+        row.addEventListener('click', () => renderMendelCrossDetail(Number(row.dataset.cross)));
+      });
+      renderMendelCrossDetail(3);
 
       // Teacher Auth & Controls
       document.getElementById('btn-teacher-login').addEventListener('click', () => {
