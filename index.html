@@ -272,32 +272,46 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: THEORY ==================== -->
+    <!-- ==================== TAB 2: THEORY (INDEPENDENT LESSONS) ==================== -->
     <section id="tab-theory" class="tab-section hidden space-y-5 animate-fade">
-      <div class="glass-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Lý thuyết trọng tâm SGK KHTN 9 (Bài 36 – Bài 51)</h2>
-          <p class="text-sm text-slate-500">Cô đọng, chuẩn xác theo SGK Kết nối tri thức kèm ví dụ & công thức ôn thi Chuyên Sinh.</p>
+      <!-- Catalog View: 16 Independent Lessons -->
+      <div id="theory-catalog-view" class="space-y-5">
+        <div class="glass-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Ôn Lý thuyết từng bài độc lập (Bài 36 – Bài 51)</h2>
+            <p class="text-sm text-slate-500">Chọn từng bài học riêng biệt để ôn sâu kiến thức SGK KHTN 9 (KNTT), xem ví dụ, mô phỏng và luyện đề ngay cho bài đó.</p>
+          </div>
+          <div class="relative w-full md:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="theory-search" type="text" placeholder="Tìm bài học, khái niệm, công thức..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
         </div>
-        <div class="relative w-full md:w-72">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="theory-search" type="text" placeholder="Tìm bài học, khái niệm, công thức..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+        <!-- Chapter Filter Pills + Progress -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2" id="theory-chapter-filters">
+            <button data-chapter="all" class="chapter-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Tất cả (16 bài)</button>
+            <button data-chapter="11" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XI (Bài 36–41)</button>
+            <button data-chapter="12" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XII (Bài 42–46)</button>
+            <button data-chapter="13" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XIII (Bài 47–48)</button>
+            <button data-chapter="14" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XIV (Bài 49–51)</button>
+          </div>
+          <div id="theory-progress-pill" class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"></div>
         </div>
+
+        <!-- 16 Independent Lesson Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="lesson-list"></div>
       </div>
 
-      <!-- Chapter Filter Pills -->
-      <div class="flex flex-wrap gap-2" id="theory-chapter-filters">
-        <button data-chapter="all" class="chapter-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Tất cả (16 bài)</button>
-        <button data-chapter="11" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XI (Bài 36–41)</button>
-        <button data-chapter="12" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XII (Bài 42–46)</button>
-        <button data-chapter="13" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XIII (Bài 47–48)</button>
-        <button data-chapter="14" class="chapter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 transition">Chương XIV (Bài 49–51)</button>
-      </div>
-
-      <!-- Lessons Grid & Detail -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-4 space-y-2 max-h-[680px] overflow-y-auto pr-1" id="lesson-list"></div>
-        <div class="lg:col-span-8 glass-card rounded-2xl p-6" id="lesson-detail"></div>
+      <!-- Focused Single-Lesson Study View -->
+      <div id="theory-single-view" class="hidden space-y-4 animate-fade">
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="backToTheoryCatalog()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>Danh sách 16 bài
+          </button>
+          <div id="theory-single-nav" class="flex items-center gap-2"></div>
+        </div>
+        <div class="glass-card rounded-2xl p-6" id="lesson-detail"></div>
       </div>
     </section>
 
@@ -426,6 +440,10 @@
           </div>
 
           <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold transition" id="exam-exit-badge" title="Số lần rời khỏi màn hình làm bài">
+              <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i>
+              <span>Thoát MH: <b id="exam-exit-count">0</b></span>
+            </div>
             <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-mono font-bold text-sm" id="exam-timer-box">
               <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
               <span id="exam-timer">45:00</span>
@@ -1283,14 +1301,14 @@
 
     <!-- ==================== TAB 6: TEACHER PORTAL ==================== -->
     <section id="tab-teacher" class="tab-section hidden space-y-6 animate-fade">
-      <!-- Teacher Auth Gate -->
+      <!-- Teacher Auth Gate (Password hidden) -->
       <div id="teacher-login-box" class="glass-card rounded-2xl p-8 max-w-md mx-auto text-center space-y-4">
         <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
           <i data-lucide="shield-check" class="w-7 h-7"></i>
         </div>
         <h2 class="text-xl font-extrabold text-slate-900">Phân hệ Giáo viên</h2>
-        <p class="text-sm text-slate-500">Quản lý bảng điểm đồng bộ tự động, tạo phòng kiểm tra có mật khẩu và tải lên đề ôn tập (.html có đáp án tô đỏ).</p>
-        <input id="teacher-password-input" type="password" placeholder="Nhập mã giáo viên (mặc định: canvts)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p class="text-sm text-slate-500">Ra đề ôn theo chủ đề từ ngân hàng có sẵn hoặc đề upload, theo dõi bảng điểm và lịch sử truy cập của học sinh qua Firebase.</p>
+        <input id="teacher-password-input" type="password" autocomplete="off" placeholder="Nhập mã bảo mật giáo viên..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <button id="btn-teacher-login" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">Đăng nhập Quản trị</button>
       </div>
 
@@ -1299,26 +1317,26 @@
         <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="text-xl font-extrabold text-slate-900">Bảng điều khiển Giáo viên — Chuyên Sinh 9</h2>
-            <p class="text-xs text-slate-500">Thầy Trương Trung Can • Đồng bộ tự động Firebase (`chuyen_sinh_9`)</p>
+            <p class="text-xs text-slate-500">Thầy Trương Trung Can • Đồng bộ tự động Firebase Realtime Database</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="btn-teacher-refresh" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5 transition">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Làm mới dữ liệu
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Làm mới Firebase
             </button>
             <button id="btn-teacher-logout" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Đăng xuất</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Create Online Room -->
+          <!-- Create Online Room / Topic Exam from Built-in or Uploaded Bank -->
           <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
             <h3 class="font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>Tạo phòng kiểm tra Online
+              <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>Ra đề ôn & Mở phòng thi Online
             </h3>
             <div class="space-y-3 text-sm">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên phòng thi / Bài kiểm tra</label>
-                <input id="room-name" type="text" placeholder="VD: Kiểm tra Chuyên đề Mendel & ADN" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tên phòng thi / Đề ôn tập</label>
+                <input id="room-name" type="text" placeholder="VD: Ôn chuyên đề Bài 37 – Quy luật Mendel" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -1327,33 +1345,129 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian (phút)</label>
-                  <input id="room-duration" type="number" value="45" min="5" max="120" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                  <input id="room-duration" type="number" value="30" min="5" max="120" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
               </div>
-              <div class="grid grid-cols-2 gap-3">
+
+              <!-- Question Source Switch -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nguồn câu hỏi ra đề</label>
+                <select id="room-source" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 font-semibold text-indigo-900 text-xs sm:text-sm">
+                  <option value="builtin">Ngân hàng có sẵn (800 câu SGK KHTN 9)</option>
+                  <option value="uploaded">Ngân hàng đề Giáo viên Upload (.HTML / .TXT)</option>
+                </select>
+              </div>
+
+              <!-- Built-in Bank Options -->
+              <div id="room-builtin-options" class="space-y-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Phạm vi câu hỏi</label>
-                  <select id="room-scope" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
-                    <option value="full">Tổng hợp Bài 36–51</option>
-                    <option value="11">Chương XI (Bài 36–41)</option>
-                    <option value="12">Chương XII (Bài 42–46)</option>
-                    <option value="13">Chương XIII (Bài 47–48)</option>
-                    <option value="14">Chương XIV (Bài 49–51)</option>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Chủ đề / Chương / Bài học</label>
+                  <select id="room-scope" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm">
+                    <optgroup label="Tổng hợp & Theo Chương">
+                      <option value="full">Đề tổng hợp Bài 36–51</option>
+                      <option value="11">Chương XI (Bài 36–41: Di truyền phân tử & Mendel)</option>
+                      <option value="12">Chương XII (Bài 42–46: NST, Phân bào & Đột biến NST)</option>
+                      <option value="13">Chương XIII (Bài 47–48: Di truyền người & CN Di truyền)</option>
+                      <option value="14">Chương XIV (Bài 49–51: Tiến hoá)</option>
+                    </optgroup>
+                    <optgroup label="Theo từng Bài độc lập (50 câu/bài)">
+                      <option value="lesson:36">Bài 36: Khái quát về di truyền học</option>
+                      <option value="lesson:37">Bài 37: Các quy luật di truyền của Mendel</option>
+                      <option value="lesson:38">Bài 38: Nucleic acid và gene</option>
+                      <option value="lesson:39">Bài 39: Tái bản DNA và phiên mã tạo RNA</option>
+                      <option value="lesson:40">Bài 40: Dịch mã và mối quan hệ từ gene đến tính trạng</option>
+                      <option value="lesson:41">Bài 41: Đột biến gene</option>
+                      <option value="lesson:42">Bài 42: Nhiễm sắc thể và bộ nhiễm sắc thể</option>
+                      <option value="lesson:43">Bài 43: Nguyên phân và giảm phân</option>
+                      <option value="lesson:44">Bài 44: Nhiễm sắc thể giới tính và cơ chế xác định giới tính</option>
+                      <option value="lesson:45">Bài 45: Di truyền liên kết</option>
+                      <option value="lesson:46">Bài 46: Đột biến nhiễm sắc thể</option>
+                      <option value="lesson:47">Bài 47: Di truyền học với con người</option>
+                      <option value="lesson:48">Bài 48: Ứng dụng công nghệ di truyền vào đời sống</option>
+                      <option value="lesson:49">Bài 49: Khái niệm tiến hoá và các hình thức chọn lọc</option>
+                      <option value="lesson:50">Bài 50: Cơ chế tiến hoá</option>
+                      <option value="lesson:51">Bài 51: Sự phát sinh và phát triển sự sống trên Trái Đất</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Số lượng câu</label>
+                    <select id="room-count" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm">
+                      <option value="10">10 câu</option>
+                      <option value="20" selected>20 câu</option>
+                      <option value="30">30 câu</option>
+                      <option value="40">40 câu</option>
+                      <option value="50">50 câu</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mức độ câu hỏi</label>
+                    <select id="room-level" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm">
+                      <option value="all">Đủ mức độ (NB–VDC)</option>
+                      <option value="nb_th">Cơ bản (NB – TH)</option>
+                      <option value="vd_vdc">Chuyên sâu (VD – VDC)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Uploaded Bank Options -->
+              <div id="room-uploaded-options" class="hidden space-y-3 p-3 rounded-xl bg-emerald-50/50 border border-emerald-200">
+                <div>
+                  <label class="block text-xs font-semibold text-emerald-900 mb-1">Chọn đề từ Ngân hàng Upload</label>
+                  <select id="room-uploaded-select" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs sm:text-sm">
+                    <option value="">-- Chưa có đề upload --</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
-                  <select id="room-active" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
-                    <option value="open">Đang mở</option>
+                  <label class="block text-xs font-semibold text-emerald-900 mb-1">Số câu lấy từ đề upload</label>
+                  <select id="room-upload-count" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs sm:text-sm">
+                    <option value="all" selected>Lấy toàn bộ câu hỏi trong đề</option>
+                    <option value="10">Chọn ngẫu nhiên 10 câu</option>
+                    <option value="20">Chọn ngẫu nhiên 20 câu</option>
+                    <option value="30">Chọn ngẫu nhiên 30 câu</option>
+                    <option value="40">Chọn ngẫu nhiên 40 câu</option>
+                    <option value="50">Chọn ngẫu nhiên 50 câu</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Chế độ xem đáp án</label>
+                  <select id="room-answer-policy" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm">
+                    <option value="immediate">Xem ngay khi nộp bài</option>
+                    <option value="after_deadline">Hết hạn làm bài mới xem</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái phòng</label>
+                  <select id="room-active" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm">
+                    <option value="open">Đang mở (Học sinh vào làm ngay)</option>
                     <option value="closed">Tạm đóng</option>
                   </select>
                 </div>
               </div>
-              <button id="btn-create-room" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">Lưu & Mở phòng thi</button>
+
+              <div id="room-deadline-wrap" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+                <label class="block text-xs font-bold text-amber-900">Hạn chót làm bài (Thời điểm tự động mở đáp án)</label>
+                <input id="room-deadline" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm font-medium" />
+                <p class="text-[11px] text-amber-800">Học sinh nộp bài trước thời điểm này sẽ chỉ thấy điểm số; đáp án & lời giải tự động mở sau thời điểm đã đặt.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button type="button" id="btn-preview-room-exam" class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="eye" class="w-4 h-4"></i>Xem trước đề
+                </button>
+                <button type="button" id="btn-create-room" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="send" class="w-4 h-4"></i>Xuất bản phòng thi
+                </button>
+              </div>
             </div>
             <div class="pt-3 border-t border-slate-100">
-              <div class="text-xs font-bold text-slate-700 mb-2">Phòng thi hiện có:</div>
-              <div id="teacher-rooms-list" class="space-y-2 text-xs"></div>
+              <div class="text-xs font-bold text-slate-700 mb-2">Phòng thi hiện có (đồng bộ Firebase):</div>
+              <div id="teacher-rooms-list" class="space-y-2 text-xs max-h-52 overflow-y-auto pr-1"></div>
             </div>
           </div>
 
@@ -1361,22 +1475,22 @@
           <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-600"></i>Nhập đề Giáo viên (.HTML / .TXT — Tự nhận đáp án tô đỏ)
+                <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-600"></i>Ngân hàng đề Upload (.HTML / .TXT — Tự nhận đáp án tô đỏ)
               </h3>
               <button id="btn-load-sample-upload" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Nạp đề mẫu để thử
               </button>
             </div>
-            <p class="text-xs text-slate-500">Tải lên file <code>.html</code> xuất từ Word (có <code>Câu 1.</code>, đáp án đúng tô đỏ, hỗ trợ cả Trắc nghiệm, Đúng/Sai a-d và Trả lời ngắn) hoặc file <code>.txt</code> để phân tích ma trận và sinh đề tương đương.</p>
+            <p class="text-xs text-slate-500">Tải lên file <code>.html</code> xuất từ Word (có <code>Câu 1.</code>, đáp án đúng tô đỏ, hỗ trợ Trắc nghiệm, Đúng/Sai a-d và Trả lời ngắn) hoặc file <code>.txt</code>. Đề upload được đồng bộ Firebase để chọn ra đề phòng thi ngay bên trái.</p>
             <div class="flex flex-col sm:flex-row gap-3">
-              <input id="upload-exam-title" type="text" placeholder="Tên bộ đề mới (VD: Đề ôn Chuyên Sinh số 2)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input id="upload-exam-title" type="text" placeholder="Tên bộ đề mới (VD: Ngân hàng Chuyên đề Mendel)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
               <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer text-center transition whitespace-nowrap">
                 Chọn file .HTML / .TXT
                 <input id="upload-html-file" type="file" accept=".html,.htm,.txt" class="hidden" />
               </label>
             </div>
             <div id="upload-preview-status" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200">
-              Chưa chọn file. Khi tải file HTML xuất từ Word, hệ thống tự động tách câu hỏi, nhận diện đáp án tô đỏ, phân loại Chương (XI–XIV) và Mức độ nhận thức.
+              Chưa chọn file. Khi tải file HTML xuất từ Word, hệ thống tự động tách câu hỏi, nhận diện đáp án tô đỏ, phân loại Chương (XI–XIV), lưu kho và đồng bộ Firebase.
             </div>
             <div class="pt-2 border-t border-slate-100">
               <div class="text-xs font-bold text-slate-700 mb-2">Kho đề giáo viên đã tải lên / đã tạo:</div>
@@ -1411,10 +1525,7 @@
 
           <!-- Analysis Content -->
           <div id="analyzer-content" class="hidden space-y-5">
-            <!-- Summary KPIs -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="analyzer-kpis"></div>
-
-            <!-- Chart + Matrix Table -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div class="lg:col-span-5 rounded-xl border border-slate-200 p-4 bg-white">
                 <div class="text-xs font-bold text-slate-700 mb-2">Phân bố câu hỏi theo Chương (Bài 36–51)</div>
@@ -1428,13 +1539,11 @@
               </div>
             </div>
 
-            <!-- Question-by-Question Tag Preview -->
             <details class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
               <summary class="text-xs font-bold text-slate-800 cursor-pointer select-none">Xem chi tiết phân loại từng câu hỏi trong đề gốc</summary>
               <div id="analyzer-questions-detail" class="mt-3 space-y-2 max-h-60 overflow-y-auto pr-1 text-xs"></div>
             </details>
 
-            <!-- Equivalent Exam Generator Output -->
             <div id="equivalent-exam-output" class="hidden rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-5 space-y-4 animate-fade">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -1459,15 +1568,34 @@
           </div>
         </div>
 
-        <!-- Student Scores Table -->
+        <!-- Student Scores Table (Firebase) -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>Bảng điểm học sinh tự động đồng bộ
+              <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>Kết quả làm bài của học sinh (Đồng bộ Firebase)
             </h3>
-            <input id="teacher-score-search" type="text" placeholder="Lọc theo tên học sinh / lớp / phòng..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-64" />
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="teacher-score-search" type="text" placeholder="Lọc theo tên học sinh / lớp / phòng..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-56" />
+              <button id="btn-export-scores-csv" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>Xuất CSV
+              </button>
+            </div>
           </div>
           <div id="teacher-scores-table" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- Student Access History Table (Firebase) -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>Lịch sử truy cập & học tập của học sinh (Firebase)
+              </h3>
+              <p class="text-xs text-slate-500">Tự động ghi nhận thời điểm học sinh đăng nhập, ôn lý thuyết từng bài, vào phòng thi và nộp bài.</p>
+            </div>
+            <input id="teacher-access-search" type="text" placeholder="Lọc theo tên, lớp, hoạt động..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-56" />
+          </div>
+          <div id="teacher-access-table" class="overflow-x-auto"></div>
         </div>
       </div>
     </section>
@@ -1518,6 +1646,34 @@
 
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal: Teacher Exam Preview Before Publishing -->
+  <div id="modal-room-preview" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50">
+        <div>
+          <span class="inline-flex px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold mb-1">Xem trước đề trước khi xuất bản</span>
+          <h3 id="preview-modal-title" class="text-lg font-extrabold text-slate-900">Đề kiểm tra</h3>
+          <p id="preview-modal-meta" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <button type="button" id="btn-preview-close-top" class="p-2 rounded-xl hover:bg-slate-200 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="preview-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 bg-slate-50/40 text-xs sm:text-sm"></div>
+      <div class="p-4 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" id="btn-preview-reshuffle" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <i data-lucide="shuffle" class="w-4 h-4"></i>Đổi bộ câu hỏi khác
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-preview-close" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition">Đóng lại</button>
+          <button type="button" id="btn-preview-publish" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>Xác nhận Xuất bản lên Firebase
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -1767,6 +1923,7 @@
       masteredLessons: [],
       wrongQuestionIds: [],
       history: [],
+      accessLogs: [],
       customExams: [],
       rooms: [
         { id: 'room_demo', name: 'Kiểm tra Chuyên đề Mendel & DNA (Mẫu)', pass: 'SINH9A', duration: 20, scope: '11', active: 'open', createdAt: new Date().toLocaleDateString('vi-VN') }
@@ -1801,7 +1958,8 @@
           voiceEnabled: state.voiceEnabled,
           masteredLessons: state.masteredLessons,
           wrongQuestionIds: state.wrongQuestionIds,
-          history: state.history.slice(0, 50),
+          history: state.history.slice(0, 80),
+          accessLogs: (state.accessLogs || []).slice(0, 200),
           customExams: state.customExams,
           rooms: state.rooms,
           speedHighScore: state.speedHighScore
@@ -1837,19 +1995,68 @@
       } catch (e) { /* Fallback to local */ }
     }
 
-    async function fetchFirebaseData() {
-      const result = { scores: [...state.history], rooms: [...state.rooms] };
+    async function deleteRoomFromFirebase(pass) {
       try {
-        const [scoresRes, roomsRes] = await Promise.all([
+        await fetch(`${FIREBASE_BASE}/rooms/${encodeURIComponent(pass)}.json`, {
+          method: 'DELETE'
+        });
+      } catch (e) { /* Fallback to local */ }
+    }
+
+    async function syncUploadedBankToFirebase(examObj) {
+      if (!examObj || !examObj.id) return;
+      try {
+        await fetch(`${FIREBASE_BASE}/uploaded_banks/${encodeURIComponent(examObj.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(examObj)
+        });
+      } catch (e) { /* Fallback to local */ }
+    }
+
+    async function logStudentAccess(action, detail = '') {
+      const entry = {
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        studentName: state.studentName || 'Học sinh 9',
+        studentClass: state.studentClass || '9A1',
+        action: action,
+        detail: detail,
+        date: new Date().toLocaleString('vi-VN'),
+        ts: Date.now()
+      };
+      if (!Array.isArray(state.accessLogs)) state.accessLogs = [];
+      state.accessLogs.unshift(entry);
+      if (state.accessLogs.length > 200) state.accessLogs = state.accessLogs.slice(0, 200);
+      saveState();
+      try {
+        await fetch(`${FIREBASE_BASE}/access_logs.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+      } catch (e) { /* Offline local fallback */ }
+    }
+
+    async function fetchFirebaseData() {
+      const result = {
+        scores: [...(state.history || [])],
+        rooms: [...(state.rooms || [])],
+        accessLogs: [...(state.accessLogs || [])],
+        uploadedBanks: [...(state.customExams || [])]
+      };
+      try {
+        const [scoresRes, roomsRes, logsRes, banksRes] = await Promise.all([
           fetch(`${FIREBASE_BASE}/scores.json`),
-          fetch(`${FIREBASE_BASE}/rooms.json`)
+          fetch(`${FIREBASE_BASE}/rooms.json`),
+          fetch(`${FIREBASE_BASE}/access_logs.json`),
+          fetch(`${FIREBASE_BASE}/uploaded_banks.json`)
         ]);
         if (scoresRes.ok) {
           const data = await scoresRes.json();
           if (data && typeof data === 'object') {
-            const remoteScores = Object.values(data);
+            const remoteScores = Object.values(data).filter(Boolean);
             const map = new Map();
-            [...remoteScores, ...state.history].forEach(s => map.set(s.id, s));
+            [...remoteScores, ...(state.history || [])].forEach(item => { if (item && item.id) map.set(item.id, item); });
             result.scores = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
           }
         }
@@ -1857,9 +2064,25 @@
           const rdata = await roomsRes.json();
           if (rdata && typeof rdata === 'object') {
             const rmap = new Map();
-            [...state.rooms, ...Object.values(rdata)].forEach(r => rmap.set(r.pass, r));
+            [...(state.rooms || []), ...Object.values(rdata).filter(Boolean)].forEach(r => { if (r && r.pass) rmap.set(r.pass, r); });
             result.rooms = Array.from(rmap.values());
-            state.rooms = result.rooms;
+          }
+        }
+        if (logsRes.ok) {
+          const ldata = await logsRes.json();
+          if (ldata && typeof ldata === 'object') {
+            const lmap = new Map();
+            [...Object.values(ldata).filter(Boolean), ...(state.accessLogs || [])].forEach(l => { if (l && l.id) lmap.set(l.id, l); });
+            result.accessLogs = Array.from(lmap.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          }
+        }
+        if (banksRes.ok) {
+          const bdata = await banksRes.json();
+          if (bdata && typeof bdata === 'object') {
+            const bmap = new Map();
+            [...(state.customExams || []), ...Object.values(bdata).filter(Boolean)].forEach(b => { if (b && b.id) bmap.set(b.id, b); });
+            result.uploadedBanks = Array.from(bmap.values());
+            state.customExams = result.uploadedBanks;
             saveState();
           }
         }
@@ -2091,11 +2314,30 @@
     // =========================================================================
     // 7. THEORY SECTION (BÀI 36 - BÀI 51)
     // =========================================================================
+    let theoryViewMode = 'catalog'; // 'catalog' | 'single'
+
     function renderTheory() {
+      const catView = document.getElementById('theory-catalog-view');
+      const sinView = document.getElementById('theory-single-view');
+      if (theoryViewMode === 'single') {
+        catView.classList.add('hidden');
+        sinView.classList.remove('hidden');
+        renderLessonDetail(selectedLessonId);
+        return;
+      }
+
+      catView.classList.remove('hidden');
+      sinView.classList.add('hidden');
+
       const query = (document.getElementById('theory-search').value || '').trim().toLowerCase();
       document.querySelectorAll('#theory-chapter-filters .chapter-pill').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.chapter === currentTheoryChapter);
       });
+
+      const progEl = document.getElementById('theory-progress-pill');
+      if (progEl) {
+        progEl.textContent = `Đã thuộc: ${state.masteredLessons.length} / ${LESSONS.length} bài`;
+      }
 
       const filtered = LESSONS.filter(l => {
         const matchCh = currentTheoryChapter === 'all' || String(l.chapter) === currentTheoryChapter;
@@ -2105,94 +2347,164 @@
 
       const listEl = document.getElementById('lesson-list');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="p-4 text-sm text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy bài học phù hợp.</div>`;
+        listEl.innerHTML = `<div class="md:col-span-2 lg:col-span-3 p-6 text-center text-sm text-slate-500 bg-white rounded-2xl border border-slate-200">Không tìm thấy bài học phù hợp.</div>`;
         return;
       }
 
-      if (!filtered.some(l => l.id === selectedLessonId)) {
-        selectedLessonId = filtered[0].id;
-      }
-
       listEl.innerHTML = filtered.map(l => {
-        const active = l.id === selectedLessonId;
         const mastered = state.masteredLessons.includes(l.id);
         return `
-          <button onclick="selectLesson(${l.id})" class="w-full text-left p-3.5 rounded-xl border transition flex items-start justify-between gap-2 ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white border-slate-200 hover:border-emerald-300 text-slate-800'}">
-            <div class="min-w-0">
-              <div class="text-[11px] font-bold ${active ? 'text-emerald-100' : 'text-emerald-600'}">Chương ${l.chapter}</div>
-              <div class="font-bold text-sm leading-snug">${l.title}</div>
+          <div class="glass-card rounded-2xl p-5 border ${mastered ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} flex flex-col justify-between gap-4 hover:shadow-md hover:border-emerald-400 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Chương ${l.chapter}</span>
+                ${mastered
+                  ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>Đã thuộc</span>'
+                  : '<span class="text-[11px] font-semibold text-slate-400">Chưa đánh dấu</span>'}
+              </div>
+              <h3 class="font-extrabold text-slate-900 text-base leading-snug mb-1.5">${l.title}</h3>
+              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${l.summary}</p>
             </div>
-            ${mastered ? `<span class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'}">Đã thuộc</span>` : ''}
-          </button>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+              <button type="button" onclick="openIndependentLesson(${l.id})" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>Vào ôn bài này
+              </button>
+              <button type="button" onclick="quickStartLessonExamCount(${l.id}, 20)" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition" title="Luyện nhanh 20 câu bài này">
+                Luyện 20 câu
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
-
-      renderLessonDetail(selectedLessonId);
+      lucide.createIcons();
     }
 
-    window.selectLesson = function(id) {
+    window.openIndependentLesson = function(id) {
       selectedLessonId = id;
+      theoryViewMode = 'single';
+      const lesson = LESSONS.find(l => l.id === id);
+      if (lesson) {
+        logStudentAccess('Ôn lý thuyết', lesson.title);
+      }
+      renderTheory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.backToTheoryCatalog = function() {
+      theoryViewMode = 'catalog';
       renderTheory();
     };
 
+    window.selectLesson = function(id) {
+      window.openIndependentLesson(id);
+    };
+
+    window.quickStartLessonExamCount = function(lessonId, count = 20) {
+      selectedPracticeCount = count;
+      switchTab('practice');
+      const sel = document.getElementById('practice-chapter-select');
+      if (sel) sel.value = 'lesson:' + lessonId;
+      document.querySelectorAll('.practice-count-btn').forEach(b => {
+        const active = Number(b.dataset.count) === Number(count);
+        b.className = active
+          ? 'practice-count-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition'
+          : 'practice-count-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 transition';
+      });
+      startExam('chapter');
+    };
+
     function renderLessonDetail(id) {
-      const lesson = LESSONS.find(l => l.id === id);
+      const idx = LESSONS.findIndex(l => l.id === id);
+      const lesson = LESSONS[idx];
       const detailEl = document.getElementById('lesson-detail');
+      const navEl = document.getElementById('theory-single-nav');
       if (!lesson || !detailEl) return;
+
+      const prevLesson = idx > 0 ? LESSONS[idx - 1] : null;
+      const nextLesson = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+
+      if (navEl) {
+        navEl.innerHTML = `
+          <span class="text-xs font-bold text-slate-500 hidden sm:inline">Bài ${idx + 1} / ${LESSONS.length}</span>
+          <button type="button" ${prevLesson ? `onclick="openIndependentLesson(${prevLesson.id})"` : 'disabled'} class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${prevLesson ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' : 'bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed'}">← Bài trước</button>
+          <button type="button" ${nextLesson ? `onclick="openIndependentLesson(${nextLesson.id})"` : 'disabled'} class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${nextLesson ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed'}">Bài tiếp →</button>
+        `;
+      }
 
       const mastered = state.masteredLessons.includes(lesson.id);
       detailEl.innerHTML = `
-        <div class="space-y-5 animate-fade">
-          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2">Chương ${lesson.chapter} • SGK KHTN 9 (KNTT)</span>
-              <h3 class="text-xl font-extrabold text-slate-900">${lesson.title}</h3>
-              <p class="text-sm text-slate-500 mt-1">${lesson.summary}</p>
+        <div class="space-y-6 animate-fade">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+            <div class="max-w-2xl">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2">Chương ${lesson.chapter} • SGK KHTN 9 (Kết nối tri thức)</span>
+              <h3 class="text-2xl font-extrabold text-slate-900">${lesson.title}</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${lesson.summary}</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleMastered(${lesson.id})" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${mastered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="speakLesson(${lesson.id})" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>Đọc bài
+              </button>
+              <button type="button" onclick="toggleMastered(${lesson.id})" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${mastered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>${mastered ? 'Đã thuộc bài' : 'Đánh dấu đã thuộc'}
               </button>
-              <button onclick="openLessonSimulation(${lesson.id})" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition flex items-center gap-1">
-                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>Mô phỏng
-              </button>
-              <button onclick="quickStartLessonExam(${lesson.id})" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
-                Luyện Bài ${lesson.id} (50 câu)
+              <button type="button" onclick="openLessonSimulation(${lesson.id})" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>Mô phỏng trực quan
               </button>
             </div>
           </div>
 
           <div>
             <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide mb-3 flex items-center gap-2">
-              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>Kiến thức trọng tâm
+              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>Kiến thức trọng tâm cần nhớ
             </h4>
-            <ul class="space-y-2.5">
-              ${lesson.points.map(p => `
-                <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+            <div class="space-y-2.5">
+              ${lesson.points.map((p, i) => `
+                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-800 leading-relaxed">
+                  <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
                   <span>${p}</span>
-                </li>
+                </div>
               `).join('')}
-            </ul>
+            </div>
           </div>
 
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-4">
-            <div class="text-xs font-extrabold text-amber-900 uppercase mb-1 flex items-center gap-1.5">
-              <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>Ví dụ minh hoạ SGK
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4">
+              <div class="text-xs font-extrabold text-amber-900 uppercase mb-1.5 flex items-center gap-1.5">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>Ví dụ minh hoạ SGK
+              </div>
+              <p class="text-sm text-amber-950 leading-relaxed">${lesson.examples}</p>
             </div>
-            <p class="text-sm text-amber-950 leading-relaxed">${lesson.examples}</p>
+
+            <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4">
+              <div class="text-xs font-extrabold text-indigo-900 uppercase mb-1.5 flex items-center gap-1.5">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>Mẹo & Công thức ôn thi Chuyên Sinh
+              </div>
+              <p class="text-sm text-indigo-950 leading-relaxed">${lesson.examTip}</p>
+            </div>
           </div>
 
-          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4">
-            <div class="text-xs font-extrabold text-indigo-900 uppercase mb-1 flex items-center gap-1.5">
-              <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>Mẹo & Công thức ôn thi Chuyên Sinh
+          <!-- Instant Practice Bar for this Independent Lesson -->
+          <div class="rounded-2xl bg-blue-50/70 border border-blue-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-blue-950">Luyện tập ngay cho ${lesson.title.split(':')[0]}</div>
+              <div class="text-xs text-blue-700">Chọn số lượng câu hỏi chuẩn ngân hàng 50 câu của bài này:</div>
             </div>
-            <p class="text-sm text-indigo-950 leading-relaxed">${lesson.examTip}</p>
+            <div class="flex flex-wrap gap-2">
+              ${[10, 20, 30, 40, 50].map(cnt => `
+                <button type="button" onclick="quickStartLessonExamCount(${lesson.id}, ${cnt})" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">${cnt} câu</button>
+              `).join('')}
+            </div>
           </div>
         </div>
       `;
       lucide.createIcons();
     }
+
+    window.speakLesson = function(id) {
+      const l = LESSONS.find(x => x.id === id);
+      if (!l) return;
+      speakText(`${l.title}. ${l.summary}. ${l.points.slice(0, 3).join('. ')}`);
+    };
 
     window.toggleMastered = function(id) {
       if (state.masteredLessons.includes(id)) {
@@ -2200,6 +2512,8 @@
       } else {
         state.masteredLessons.push(id);
         playTone(660, 0.12);
+        const l = LESSONS.find(x => x.id === id);
+        if (l) logStudentAccess('Đánh dấu đã thuộc', l.title);
       }
       saveState();
       renderTheory();
@@ -2256,8 +2570,8 @@
         instantFeedback = false;
       } else if (mode === 'chapter') {
         const scopeVal = customRoom ? customRoom.scope : document.getElementById('practice-chapter-select').value;
-        const targetCount = customRoom ? 24 : (Number(selectedPracticeCount) || 20);
-        const levelVal = customRoom ? 'all' : (document.getElementById('practice-level-select')?.value || 'all');
+        const targetCount = customRoom ? (Number(customRoom.questionCount) || 20) : (Number(selectedPracticeCount) || 20);
+        const levelVal = customRoom ? (customRoom.level || 'all') : (document.getElementById('practice-level-select')?.value || 'all');
 
         let pool = QUESTION_BANK;
         if (scopeVal && String(scopeVal).startsWith('lesson:')) {
@@ -2324,7 +2638,16 @@
         return;
       }
 
-      launchExamSession({ title, questions, durationSec: durationMin * 60, instantFeedback, roomCode: customRoom ? customRoom.pass : null });
+      launchExamSession({
+        title,
+        questions,
+        durationSec: durationMin * 60,
+        instantFeedback,
+        roomCode: customRoom ? customRoom.pass : null,
+        answerPolicy: customRoom ? (customRoom.answerPolicy || 'immediate') : 'immediate',
+        deadlineTs: customRoom ? (customRoom.deadlineTs || null) : null,
+        deadlineText: customRoom ? (customRoom.deadlineText || '') : ''
+      });
     }
 
     window.startCustomExam = function(idx) {
@@ -2339,6 +2662,33 @@
       });
     };
 
+    function updateExitBadgeUI() {
+      const cntEl = document.getElementById('exam-exit-count');
+      const badgeEl = document.getElementById('exam-exit-badge');
+      const cnt = activeExam ? (activeExam.exitCount || 0) : 0;
+      if (cntEl) cntEl.textContent = cnt;
+      if (badgeEl) {
+        badgeEl.className = cnt === 0
+          ? 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold transition'
+          : cnt <= 2
+            ? 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition'
+            : 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-800 border border-rose-300 text-xs font-bold transition';
+      }
+    }
+
+    function recordExamScreenExit(reason = 'Rời tab/cửa sổ') {
+      if (!activeExam || activeExam.submitted) return;
+      const now = Date.now();
+      if (now - (activeExam.lastExitTs || 0) < 1200) return;
+      activeExam.lastExitTs = now;
+      activeExam.exitCount = (activeExam.exitCount || 0) + 1;
+      activeExam.exitEvents = activeExam.exitEvents || [];
+      activeExam.exitEvents.push({ ts: now, time: new Date().toLocaleTimeString('vi-VN'), reason });
+      updateExitBadgeUI();
+      logStudentAccess('Thoát màn hình làm bài', `${activeExam.title} — Lần thứ ${activeExam.exitCount} (${reason})`);
+      showToast(`Cảnh báo: Ghi nhận rời màn hình làm bài (lần thứ ${activeExam.exitCount})!`, 'error');
+    }
+
     function launchExamSession(config) {
       if (examTimerInterval) clearInterval(examTimerInterval);
       activeExam = {
@@ -2347,6 +2697,12 @@
         answers: {},
         checkedQuestions: {},
         remainingSec: config.durationSec,
+        exitCount: 0,
+        exitEvents: [],
+        lastExitTs: 0,
+        answerPolicy: config.answerPolicy || 'immediate',
+        deadlineTs: config.deadlineTs || null,
+        deadlineText: config.deadlineText || '',
         submitted: false
       };
 
@@ -2354,6 +2710,7 @@
       document.getElementById('exam-result-view').classList.add('hidden');
       document.getElementById('exam-runner-view').classList.remove('hidden');
       document.getElementById('exam-runner-title').textContent = activeExam.title;
+      updateExitBadgeUI();
 
       renderExamQuestion();
       renderExamPalette();
@@ -2624,6 +2981,10 @@
       });
 
       const finalScore10 = maxPts > 0 ? Math.min(10, (earnedPts / maxPts) * 10) : 0;
+      const exitCount = activeExam.exitCount || 0;
+      const answerPolicy = activeExam.answerPolicy || 'immediate';
+      const deadlineTs = activeExam.deadlineTs || null;
+      const deadlineText = activeExam.deadlineText || '';
       const record = {
         id: 'rec_' + Date.now(),
         ts: Date.now(),
@@ -2633,12 +2994,18 @@
         roomCode: activeExam.roomCode || '-',
         score: Number(finalScore10.toFixed(2)),
         summary: `${fullCorrectCount}/${activeExam.questions.length} câu trọn điểm`,
+        exitCount: exitCount,
+        answerPolicy: answerPolicy,
+        deadlineTs: deadlineTs,
+        deadlineText: deadlineText,
         date: new Date().toLocaleString('vi-VN')
       };
 
-      state.history.unshift(record);
+      const localRecord = { ...record, reviewDetails: details };
+      state.history.unshift(localRecord);
       saveState();
       syncScoreToFirebase(record);
+      logStudentAccess('Nộp bài kiểm tra', `${record.title} — Đạt ${record.score} điểm • Thoát MH: ${exitCount} lần${record.roomCode && record.roomCode !== '-' ? ' (Phòng ' + record.roomCode + ')' : ''}`);
 
       if (finalScore10 >= 8) {
         try { confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } }); } catch (e) {}
@@ -2651,14 +3018,53 @@
       const resEl = document.getElementById('exam-result-view');
       resEl.classList.remove('hidden');
 
+      renderExamResultView(localRecord, auto, fullCorrectCount, activeExam.questions.length);
+    }
+
+    function renderAnswerDetailsList(details) {
+      const letters = ['A', 'B', 'C', 'D'];
+      return details.map((d, idx) => {
+        let ansText = '';
+        if (d.q.type === 'mcq') ansText = `Đáp án đúng: <b>${letters[d.q.ans]}. ${d.q.opts[d.q.ans]}</b>`;
+        if (d.q.type === 'short') ansText = `Đáp án đúng: <b>${d.q.ans} ${d.q.unit || ''}</b> (Bạn nhập: ${d.userAns || 'bỏ trống'})`;
+        if (d.q.type === 'tf') ansText = `Đạt <b>${d.pts} / 1.0 điểm</b> • Đáp án: ${d.q.items.map((it, i) => `${['a','b','c','d'][i]}-${it.ans ? 'Đ' : 'S'}`).join(', ')}`;
+        return `
+          <div class="p-4 rounded-xl border ${d.isFullyRight ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-slate-900 text-sm">Câu ${idx + 1}. ${d.q.q}</div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${d.isFullyRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${d.isFullyRight ? 'Đúng' : 'Chưa trọn vẹn'}</span>
+            </div>
+            <div class="text-xs text-slate-700">${ansText}</div>
+            ${(d.q.exp || d.q.explain) ? `<div class="text-xs text-slate-600 bg-white/80 p-2.5 rounded-lg border border-slate-200/70"><b>Giải thích:</b> ${d.q.exp || d.q.explain}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.renderExamResultView = function(rec, auto = false, fullCorrectCount = null, totalQ = null) {
+      const resEl = document.getElementById('exam-result-view');
+      if (!resEl || !rec) return;
+      const details = rec.reviewDetails || [];
+      const scoreNum = Number(rec.score || 0);
+      const exitCnt = Number(rec.exitCount || 0);
+      const isLocked = rec.answerPolicy === 'after_deadline' && rec.deadlineTs && Date.now() < Number(rec.deadlineTs);
+
+      const summaryLine = (fullCorrectCount !== null && totalQ !== null)
+        ? `Trả lời trọn vẹn: <b>${fullCorrectCount}/${totalQ}</b> câu • Điểm quy đổi thang 10 chuẩn GDPT 2018.`
+        : `${rec.summary || ''} • Điểm quy đổi thang 10 chuẩn GDPT 2018.`;
+
       resEl.innerHTML = `
         <div class="glass-card rounded-2xl p-6 text-center space-y-4">
-          <div class="inline-flex px-3 py-1 rounded-full text-xs font-bold ${finalScore10 >= 8 ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+          <div class="inline-flex px-3 py-1 rounded-full text-xs font-bold ${scoreNum >= 8 ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
             ${auto ? 'Hết giờ làm bài • Tự động nộp' : 'Đã hoàn thành & Đồng bộ điểm'}
           </div>
-          <h3 class="text-2xl font-extrabold text-slate-900">${activeExam.title}</h3>
-          <div class="text-5xl font-extrabold ${finalScore10 >= 8 ? 'text-emerald-600' : finalScore10 >= 5 ? 'text-blue-600' : 'text-rose-600'}">${finalScore10.toFixed(2)} <span class="text-xl text-slate-400">/ 10</span></div>
-          <p class="text-sm text-slate-600">Trả lời trọn vẹn: <b>${fullCorrectCount}/${activeExam.questions.length}</b> câu • Điểm quy đổi thang 10 chuẩn GDPT 2018.</p>
+          <h3 class="text-2xl font-extrabold text-slate-900">${rec.title}</h3>
+          <div class="text-5xl font-extrabold ${scoreNum >= 8 ? 'text-emerald-600' : scoreNum >= 5 ? 'text-blue-600' : 'text-rose-600'}">${scoreNum.toFixed(2)} <span class="text-xl text-slate-400">/ 10</span></div>
+          <p class="text-sm text-slate-600">${summaryLine}</p>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold ${exitCnt === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            <span>Số lần thoát màn hình làm bài: <b>${exitCnt} lần</b></span>
+          </div>
           <div class="flex flex-wrap justify-center gap-3 pt-2">
             <button onclick="backToPracticeSetup()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Làm đề khác</button>
             <button onclick="switchTab('dashboard')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">Về Tổng quan</button>
@@ -2666,30 +3072,36 @@
         </div>
 
         <div class="glass-card rounded-2xl p-6 space-y-4">
-          <h4 class="font-bold text-slate-900 text-base">Xem lại đáp án & Giải thích chi tiết</h4>
-          <div class="space-y-3">
-            ${details.map(d => {
-              const letters = ['A', 'B', 'C', 'D'];
-              let ansText = '';
-              if (d.q.type === 'mcq') ansText = `Đáp án đúng: <b>${letters[d.q.ans]}. ${d.q.opts[d.q.ans]}</b>`;
-              if (d.q.type === 'short') ansText = `Đáp án đúng: <b>${d.q.ans} ${d.q.unit || ''}</b> (Bạn nhập: ${d.userAns || 'bỏ trống'})`;
-              if (d.q.type === 'tf') ansText = `Đạt <b>${d.pts} / 1.0 điểm</b> • Đáp án: ${d.q.items.map((it, i) => `${['a','b','c','d'][i]}-${it.ans ? 'Đ' : 'S'}`).join(', ')}`;
-              return `
-                <div class="p-4 rounded-xl border ${d.isFullyRight ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold ${d.isFullyRight ? 'text-emerald-700' : 'text-rose-700'}">Câu ${d.idx} • ${d.isFullyRight ? 'Chính xác' : 'Cần xem lại'}</span>
-                    <span class="text-xs font-semibold text-slate-500">${d.pts.toFixed(2)} / ${d.qMax.toFixed(2)} đ</span>
-                  </div>
-                  <p class="text-sm font-semibold text-slate-900">${d.q.q}</p>
-                  <p class="text-xs text-slate-700">${ansText}</p>
-                  <p class="text-xs text-slate-600 bg-white/80 p-2.5 rounded-lg border border-slate-200/70"><b>Giải thích:</b> ${d.q.exp || ''}</p>
-                </div>
-              `;
-            }).join('')}
-          </div>
+          ${isLocked ? `
+            <div class="text-center py-8 px-4 rounded-2xl bg-amber-50/70 border-2 border-dashed border-amber-300 space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-extrabold text-amber-950 text-base">Đáp án & Lời giải chi tiết đang được tạm khoá</h4>
+              <p class="text-sm text-amber-900 max-w-lg mx-auto">Giáo viên đã chọn chế độ <b>chỉ xem đáp án sau khi hết hạn làm bài</b>. Đáp án sẽ tự động mở vào lúc: <b class="underline">${rec.deadlineText || new Date(rec.deadlineTs).toLocaleString('vi-VN')}</b>.</p>
+              <button type="button" onclick="checkUnlockAnswers('${rec.id}')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">Kiểm tra mở đáp án ngay</button>
+            </div>
+          ` : `
+            <h4 class="font-bold text-slate-900 text-base">Xem lại đáp án & Giải thích chi tiết</h4>
+            <div class="space-y-3">
+              ${details.length > 0 ? renderAnswerDetailsList(details) : '<div class="text-sm text-slate-500">Không có dữ liệu chi tiết câu hỏi cho bài làm này.</div>'}
+            </div>
+          `}
         </div>
       `;
-    }
+      lucide.createIcons();
+    };
+
+    window.checkUnlockAnswers = function(recId) {
+      const rec = state.history.find(h => h.id === recId);
+      if (!rec) return;
+      if (rec.answerPolicy === 'after_deadline' && rec.deadlineTs && Date.now() < Number(rec.deadlineTs)) {
+        showToast(`Chưa hết hạn làm bài! Đáp án sẽ mở lúc ${rec.deadlineText || new Date(rec.deadlineTs).toLocaleString('vi-VN')}.`, 'info');
+      } else {
+        showToast('Đã hết hạn làm bài — Mở khoá đáp án & lời giải chi tiết!');
+        renderExamResultView(rec);
+      }
+    };
 
     window.backToPracticeSetup = function() {
       if (examTimerInterval) clearInterval(examTimerInterval);
@@ -2945,29 +3357,33 @@
     // 11. TEACHER PORTAL (ROOMS, HTML RED-ANSWER PARSER, AUTO-SYNCED SCORES)
     // =========================================================================
     async function renderTeacherDashboard() {
+      const { scores, rooms, accessLogs } = await fetchFirebaseData();
       renderTeacherUploadedExamsList();
       renderExamAnalyzer(currentAnalyzedExamId);
-      const { scores, rooms } = await fetchFirebaseData();
 
       // Rooms List
       const roomsEl = document.getElementById('teacher-rooms-list');
       roomsEl.innerHTML = rooms.map(r => `
         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-slate-800">${r.name}</div>
-            <div class="text-[11px] text-slate-500">Mã: <b class="text-indigo-700">${r.pass}</b> • ${r.duration} phút • ${r.active === 'open' ? 'Đang mở' : 'Đã đóng'}</div>
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800 truncate">${r.name}</div>
+            <div class="text-[11px] text-slate-500">Mã: <b class="text-indigo-700">${r.pass}</b> • ${r.duration} phút • ${r.active === 'open' ? '<span class="text-emerald-600 font-bold">Đang mở</span>' : 'Đã đóng'}</div>
+            ${r.sourceLabel ? `<div class="text-[10px] text-slate-500 truncate mt-0.5">${r.sourceLabel}</div>` : ''}
+            <div class="text-[10px] mt-0.5 ${r.answerPolicy === 'after_deadline' ? 'text-amber-700 font-semibold' : 'text-emerald-700'}">
+              ${r.answerPolicy === 'after_deadline' ? `Khoá đáp án đến: ${r.deadlineText || 'Hết hạn'}` : 'Xem đáp án ngay sau khi nộp'}
+            </div>
           </div>
-          <button onclick="deleteRoom('${r.pass}')" class="text-rose-600 hover:underline font-semibold">Xoá</button>
+          <button onclick="deleteRoom('${r.pass}')" class="text-rose-600 hover:underline font-semibold shrink-0">Xoá</button>
         </div>
       `).join('') || '<div class="text-slate-400">Chưa có phòng thi nào.</div>';
 
       // Scores Table
       const q = (document.getElementById('teacher-score-search').value || '').trim().toLowerCase();
-      const filtered = scores.filter(s => !q ||
-        (s.studentName || '').toLowerCase().includes(q) ||
-        (s.studentClass || '').toLowerCase().includes(q) ||
-        (s.roomCode || '').toLowerCase().includes(q) ||
-        (s.title || '').toLowerCase().includes(q)
+      const filtered = scores.filter(item => !q ||
+        (item.studentName || '').toLowerCase().includes(q) ||
+        (item.studentClass || '').toLowerCase().includes(q) ||
+        (item.roomCode || '').toLowerCase().includes(q) ||
+        (item.title || '').toLowerCase().includes(q)
       );
 
       const tbl = document.getElementById('teacher-scores-table');
@@ -2982,28 +3398,74 @@
                 <th class="py-2 px-3">Lớp</th>
                 <th class="py-2 px-3">Đề / Phòng</th>
                 <th class="py-2 px-3">Điểm</th>
+                <th class="py-2 px-3 text-center">Thoát MH</th>
                 <th class="py-2 pl-3">Thời gian</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${filtered.slice(0, 30).map(s => `
+              ${filtered.slice(0, 50).map(item => `
                 <tr>
-                  <td class="py-2.5 pr-3 font-bold text-slate-900">${s.studentName || 'Ẩn danh'}</td>
-                  <td class="py-2.5 px-3 text-slate-600">${s.studentClass || '-'}</td>
-                  <td class="py-2.5 px-3 text-slate-700">${s.title} ${s.roomCode && s.roomCode !== '-' ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">${s.roomCode}</span>` : ''}</td>
-                  <td class="py-2.5 px-3 font-extrabold ${Number(s.score) >= 8 ? 'text-emerald-600' : 'text-blue-600'}">${Number(s.score).toFixed(2)}</td>
-                  <td class="py-2.5 pl-3 text-slate-500">${s.date || ''}</td>
+                  <td class="py-2.5 pr-3 font-bold text-slate-900">${item.studentName || 'Ẩn danh'}</td>
+                  <td class="py-2.5 px-3 text-slate-600">${item.studentClass || '-'}</td>
+                  <td class="py-2.5 px-3 text-slate-700">${item.title} ${item.roomCode && item.roomCode !== '-' ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">${item.roomCode}</span>` : ''}</td>
+                  <td class="py-2.5 px-3 font-extrabold ${Number(item.score) >= 8 ? 'text-emerald-600' : 'text-blue-600'}">${Number(item.score).toFixed(2)}</td>
+                  <td class="py-2.5 px-3 text-center">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${Number(item.exitCount || 0) === 0 ? 'bg-emerald-50 text-emerald-700' : Number(item.exitCount) <= 2 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">${Number(item.exitCount || 0)} lần</span>
+                  </td>
+                  <td class="py-2.5 pl-3 text-slate-500 text-xs">${item.date || ''}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         `;
       }
+
+      // Access History Table
+      const aq = (document.getElementById('teacher-access-search')?.value || '').trim().toLowerCase();
+      const filteredLogs = (accessLogs || []).filter(l => !aq ||
+        (l.studentName || '').toLowerCase().includes(aq) ||
+        (l.studentClass || '').toLowerCase().includes(aq) ||
+        (l.action || '').toLowerCase().includes(aq) ||
+        (l.detail || '').toLowerCase().includes(aq)
+      );
+
+      const accTbl = document.getElementById('teacher-access-table');
+      if (accTbl) {
+        if (filteredLogs.length === 0) {
+          accTbl.innerHTML = '<div class="text-center py-6 text-sm text-slate-500">Chưa có lịch sử truy cập nào được ghi nhận.</div>';
+        } else {
+          accTbl.innerHTML = `
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-3">Thời gian</th>
+                  <th class="py-2 px-3">Học sinh</th>
+                  <th class="py-2 px-3">Lớp</th>
+                  <th class="py-2 px-3">Hoạt động</th>
+                  <th class="py-2 pl-3">Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filteredLogs.slice(0, 60).map(l => `
+                  <tr>
+                    <td class="py-2 pr-3 text-slate-500 text-xs whitespace-nowrap">${l.date || ''}</td>
+                    <td class="py-2 px-3 font-bold text-slate-900">${l.studentName || 'Ẩn danh'}</td>
+                    <td class="py-2 px-3 text-slate-600">${l.studentClass || '-'}</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${l.action || 'Truy cập'}</span></td>
+                    <td class="py-2 pl-3 text-slate-700">${l.detail || '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
     }
 
-    window.deleteRoom = function(pass) {
+    window.deleteRoom = async function(pass) {
       state.rooms = state.rooms.filter(r => r.pass !== pass);
       saveState();
+      await deleteRoomFromFirebase(pass);
       renderTeacherDashboard();
       showToast(`Đã xoá phòng ${pass}`, 'info');
     };
@@ -3444,20 +3906,15 @@
 
     function renderTeacherUploadedExamsList() {
       const listEl = document.getElementById('teacher-uploaded-exams-list');
-      const scopeSel = document.getElementById('room-scope');
-      if (scopeSel) {
-        // Keep base 5 options and append custom exams
-        const baseOptions = `
-          <option value="full">Tổng hợp Bài 36–51</option>
-          <option value="11">Chương XI (Bài 36–41)</option>
-          <option value="12">Chương XII (Bài 42–46)</option>
-          <option value="13">Chương XIII (Bài 47–48)</option>
-          <option value="14">Chương XIV (Bài 49–51)</option>
-        `;
-        const customOpts = state.customExams.map(ex => `<option value="custom:${ex.id}">[Đề GV] ${ex.title.slice(0, 32)}</option>`).join('');
-        const prevVal = scopeSel.value;
-        scopeSel.innerHTML = baseOptions + customOpts;
-        if (prevVal) scopeSel.value = prevVal;
+      const upSel = document.getElementById('room-uploaded-select');
+      if (upSel) {
+        const prevVal = upSel.value;
+        if (state.customExams.length === 0) {
+          upSel.innerHTML = '<option value="">-- Chưa có đề upload (Hãy tải lên ở cột bên phải) --</option>';
+        } else {
+          upSel.innerHTML = state.customExams.map(ex => `<option value="${ex.id}">${ex.title} (${(ex.questions || []).length} câu)</option>`).join('');
+          if (prevVal && state.customExams.some(ex => ex.id === prevVal)) upSel.value = prevVal;
+        }
       }
 
       if (!listEl) return;
@@ -4334,17 +4791,34 @@
           return;
         }
         modalRoom.classList.add('hidden');
+        logStudentAccess('Vào phòng thi', `${found.name} (Mã: ${found.pass})`);
         switchTab('practice');
+        if (Array.isArray(found.questions) && found.questions.length > 0) {
+          launchExamSession({
+            title: found.name || 'Đề kiểm tra Giáo viên',
+            questions: found.questions,
+            durationSec: Number(found.duration || 30) * 60,
+            instantFeedback: false,
+            roomCode: found.pass,
+            answerPolicy: found.answerPolicy || 'immediate',
+            deadlineTs: found.deadlineTs || null,
+            deadlineText: found.deadlineText || ''
+          });
+          return;
+        }
         if (found.scope && found.scope.startsWith('custom:')) {
           const cid = found.scope.replace('custom:', '');
           const cex = state.customExams.find(x => x.id === cid);
-          if (cex) {
+          if (cex && cex.questions && cex.questions.length > 0) {
             launchExamSession({
               title: found.name || cex.title,
               questions: cex.questions,
-              durationSec: Number(found.duration || 45) * 60,
+              durationSec: Number(found.duration || 30) * 60,
               instantFeedback: false,
-              roomCode: found.pass
+              roomCode: found.pass,
+              answerPolicy: found.answerPolicy || 'immediate',
+              deadlineTs: found.deadlineTs || null,
+              deadlineText: found.deadlineText || ''
             });
             return;
           }
@@ -4476,18 +4950,24 @@
       });
       renderMendelCrossDetail(3);
 
-      // Teacher Auth & Controls
-      document.getElementById('btn-teacher-login').addEventListener('click', () => {
-        const pwd = document.getElementById('teacher-password-input').value.trim();
-        if (pwd === 'canvts' || pwd === '123456') {
+      // Teacher Auth & Controls (Password hidden)
+      const handleTeacherLogin = () => {
+        const pwdInput = document.getElementById('teacher-password-input');
+        const pwd = (pwdInput.value || '').trim();
+        if (pwd === '1511') {
           state.teacherLoggedIn = true;
+          pwdInput.value = '';
           document.getElementById('teacher-login-box').classList.add('hidden');
           document.getElementById('teacher-dashboard').classList.remove('hidden');
           renderTeacherDashboard();
           showToast('Đăng nhập phân hệ Giáo viên thành công!');
         } else {
-          showToast('Sai mã giáo viên! (Mặc định: canvts)', 'error');
+          showToast('Mã bảo mật không chính xác!', 'error');
         }
+      };
+      document.getElementById('btn-teacher-login').addEventListener('click', handleTeacherLogin);
+      document.getElementById('teacher-password-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleTeacherLogin();
       });
       document.getElementById('btn-teacher-logout').addEventListener('click', () => {
         state.teacherLoggedIn = false;
@@ -4496,25 +4976,292 @@
       });
       document.getElementById('btn-teacher-refresh').addEventListener('click', renderTeacherDashboard);
       document.getElementById('teacher-score-search').addEventListener('input', renderTeacherDashboard);
+      document.getElementById('teacher-access-search').addEventListener('input', renderTeacherDashboard);
 
-      document.getElementById('btn-create-room').addEventListener('click', async () => {
+      const roomSourceSel = document.getElementById('room-source');
+      if (roomSourceSel) {
+        roomSourceSel.addEventListener('change', () => {
+          const isUp = roomSourceSel.value === 'uploaded';
+          document.getElementById('room-builtin-options').classList.toggle('hidden', isUp);
+          document.getElementById('room-uploaded-options').classList.toggle('hidden', !isUp);
+        });
+      }
+
+      let pendingRoomDraft = null;
+
+      // Toggle deadline picker when answerPolicy === 'after_deadline'
+      const policySel = document.getElementById('room-answer-policy');
+      const deadlineWrap = document.getElementById('room-deadline-wrap');
+      const deadlineInput = document.getElementById('room-deadline');
+      if (policySel && deadlineWrap && deadlineInput) {
+        policySel.addEventListener('change', () => {
+          const isAfter = policySel.value === 'after_deadline';
+          deadlineWrap.classList.toggle('hidden', !isAfter);
+          if (isAfter && !deadlineInput.value) {
+            const d = new Date(Date.now() + 2 * 3600 * 1000);
+            const pad = n => String(n).padStart(2, '0');
+            deadlineInput.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+          }
+        });
+      }
+
+      function buildQuestionsForBuiltin(scope, count, level) {
+        let pool = QUESTION_BANK;
+        if (scope === 'full') {
+          const nMcq = Math.max(1, Math.round(count * 0.65));
+          const nTf = Math.max(1, Math.round(count * 0.18));
+          const nShort = Math.max(0, count - nMcq - nTf);
+          let pPool = pool;
+          if (level === 'nb_th') pPool = pool.filter(q => q.level === 'NB' || q.level === 'TH');
+          else if (level === 'vd_vdc') pPool = pool.filter(q => q.level === 'VD' || q.level === 'VDC');
+          const mcqs = shuffle(pPool.filter(q => q.type === 'mcq')).slice(0, nMcq);
+          const tfs = shuffle(pPool.filter(q => q.type === 'tf')).slice(0, nTf);
+          const shorts = shuffle(pPool.filter(q => q.type === 'short')).slice(0, nShort);
+          const res = [...mcqs, ...tfs, ...shorts];
+          if (res.length < count) {
+            const ids = new Set(res.map(q => q.id));
+            res.push(...shuffle(pPool.filter(q => !ids.has(q.id))).slice(0, count - res.length));
+          }
+          return res.slice(0, count);
+        }
+        if (scope && String(scope).startsWith('lesson:')) {
+          const lid = Number(String(scope).replace('lesson:', ''));
+          pool = QUESTION_BANK.filter(q => q.lesson === lid);
+        } else if (scope && scope !== 'all') {
+          pool = QUESTION_BANK.filter(q => String(q.chapter) === String(scope));
+        }
+        if (level === 'nb_th') {
+          const sub = pool.filter(q => q.level === 'NB' || q.level === 'TH');
+          if (sub.length > 0) pool = sub;
+        } else if (level === 'vd_vdc') {
+          const sub = pool.filter(q => q.level === 'VD' || q.level === 'VDC');
+          if (sub.length > 0) pool = sub;
+        }
+        const mcqs = shuffle(pool.filter(q => q.type === 'mcq'));
+        const tfs = shuffle(pool.filter(q => q.type === 'tf'));
+        const shorts = shuffle(pool.filter(q => q.type === 'short'));
+        const wantTf = Math.min(tfs.length, Math.max(1, Math.round(count * 0.16)));
+        const wantShort = Math.min(shorts.length, Math.max(1, Math.round(count * 0.16)));
+        const wantMcq = Math.max(0, count - wantTf - wantShort);
+        let picked = [...mcqs.slice(0, wantMcq), ...tfs.slice(0, wantTf), ...shorts.slice(0, wantShort)];
+        if (picked.length < count) {
+          const ids = new Set(picked.map(q => q.id));
+          picked.push(...shuffle(pool.filter(q => !ids.has(q.id))).slice(0, count - picked.length));
+        }
+        return picked.slice(0, count);
+      }
+
+      function buildRoomDraftFromForm() {
         const name = document.getElementById('room-name').value.trim();
         const pass = document.getElementById('room-pass').value.trim().toUpperCase();
-        const duration = Number(document.getElementById('room-duration').value) || 45;
-        const scope = document.getElementById('room-scope').value;
+        const duration = Number(document.getElementById('room-duration').value) || 30;
+        const source = document.getElementById('room-source').value;
         const active = document.getElementById('room-active').value;
+        const answerPolicy = document.getElementById('room-answer-policy').value || 'immediate';
+        let deadlineTs = null;
+        let deadlineText = '';
+
         if (!name || !pass) {
           showToast('Vui lòng nhập tên phòng và mã mật khẩu!', 'error');
-          return;
+          return null;
         }
-        const room = { id: 'room_' + Date.now(), name, pass, duration, scope, active, createdAt: new Date().toLocaleDateString('vi-VN') };
-        state.rooms = [room, ...state.rooms.filter(r => r.pass !== pass)];
+
+        if (answerPolicy === 'after_deadline') {
+          const dlVal = document.getElementById('room-deadline').value;
+          if (!dlVal) {
+            showToast('Vui lòng chọn thời điểm hết hạn làm bài để mở đáp án!', 'error');
+            return null;
+          }
+          const dt = new Date(dlVal);
+          if (isNaN(dt.getTime())) {
+            showToast('Thời gian hết hạn không hợp lệ!', 'error');
+            return null;
+          }
+          deadlineTs = dt.getTime();
+          deadlineText = dt.toLocaleString('vi-VN');
+        }
+
+        const room = {
+          id: 'room_' + Date.now(),
+          name,
+          pass,
+          duration,
+          source,
+          active,
+          answerPolicy,
+          deadlineTs,
+          deadlineText,
+          createdAt: new Date().toLocaleDateString('vi-VN')
+        };
+
+        if (source === 'uploaded') {
+          const upId = document.getElementById('room-uploaded-select').value;
+          const upEx = state.customExams.find(x => x.id === upId);
+          if (!upEx || !upEx.questions || upEx.questions.length === 0) {
+            showToast('Vui lòng chọn một đề từ Ngân hàng Upload trước!', 'error');
+            return null;
+          }
+          const cntVal = document.getElementById('room-upload-count').value;
+          let pickedQs = [...upEx.questions];
+          if (cntVal !== 'all') {
+            const k = Number(cntVal) || pickedQs.length;
+            pickedQs = shuffle(pickedQs).slice(0, Math.min(k, pickedQs.length));
+          }
+          room.scope = 'custom:' + upEx.id;
+          room.sourceLabel = `Upload: ${upEx.title} (${pickedQs.length} câu)`;
+          room.questionCount = pickedQs.length;
+          room.questions = pickedQs;
+        } else {
+          const scope = document.getElementById('room-scope').value;
+          const questionCount = Number(document.getElementById('room-count').value) || 20;
+          const level = document.getElementById('room-level').value || 'all';
+          const scopeText = document.getElementById('room-scope').selectedOptions[0]?.textContent || scope;
+          const pickedQs = buildQuestionsForBuiltin(scope, questionCount, level);
+          if (pickedQs.length === 0) {
+            showToast('Không tìm thấy câu hỏi phù hợp trong ngân hàng!', 'error');
+            return null;
+          }
+          room.scope = scope;
+          room.questionCount = pickedQs.length;
+          room.level = level;
+          room.sourceLabel = `Ngân hàng có sẵn: ${scopeText} (${pickedQs.length} câu)`;
+          room.questions = pickedQs;
+        }
+        return room;
+      }
+
+      function openRoomPreviewModal(room) {
+        pendingRoomDraft = room;
+        const modal = document.getElementById('modal-room-preview');
+        const titleEl = document.getElementById('preview-modal-title');
+        const metaEl = document.getElementById('preview-modal-meta');
+        const bodyEl = document.getElementById('preview-modal-body');
+        if (!modal || !bodyEl) return;
+
+        titleEl.textContent = `${room.name} (Mã phòng: ${room.pass})`;
+        const policyStr = room.answerPolicy === 'after_deadline'
+          ? `Khoá đáp án đến ${room.deadlineText}`
+          : 'Xem đáp án ngay khi nộp bài';
+        metaEl.textContent = `${room.sourceLabel} • Thời gian: ${room.duration} phút • ${policyStr}`;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        bodyEl.innerHTML = (room.questions || []).map((q, idx) => {
+          const typeLabel = q.type === 'mcq' ? 'Phần I • Trắc nghiệm' : q.type === 'tf' ? 'Phần II • Đúng/Sai' : 'Phần III • Trả lời ngắn';
+          let contentHtml = '';
+          if (q.type === 'mcq') {
+            contentHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">
+              ${(q.opts || []).map((op, oi) => `
+                <div class="px-2.5 py-1.5 rounded-lg border ${oi === q.ans ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold' : 'bg-white border-slate-200 text-slate-700'}">
+                  ${letters[oi]}. ${op} ${oi === q.ans ? '✓' : ''}
+                </div>
+              `).join('')}
+            </div>`;
+          } else if (q.type === 'tf') {
+            contentHtml = `<div class="space-y-1 mt-2">
+              ${(q.items || []).map((it, ii) => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                  <span><b>${['a','b','c','d'][ii]})</b> ${it.text}</span>
+                  <span class="px-2 py-0.5 rounded font-bold text-[11px] shrink-0 ${it.ans ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${it.ans ? 'Đúng' : 'Sai'}</span>
+                </div>
+              `).join('')}
+            </div>`;
+          } else {
+            contentHtml = `<div class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">Đáp án chuẩn: ${q.ans} ${q.unit || ''}</div>`;
+          }
+          return `
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold text-indigo-700">${typeLabel}</span>
+                ${q.level ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${q.level}</span>` : ''}
+              </div>
+              <div class="font-bold text-slate-900">Câu ${idx + 1}. ${q.q}</div>
+              ${contentHtml}
+              ${(q.exp || q.explain) ? `<div class="mt-2 text-[11px] text-slate-500"><b>Giải thích:</b> ${q.exp || q.explain}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      async function publishRoomDraft(room) {
+        if (!room) return;
+        state.rooms = [room, ...state.rooms.filter(r => r.pass !== room.pass)];
         saveState();
         await syncRoomsToFirebase(room);
+        pendingRoomDraft = null;
+        document.getElementById('modal-room-preview').classList.add('hidden');
         document.getElementById('room-name').value = '';
         document.getElementById('room-pass').value = '';
         renderTeacherDashboard();
-        showToast(`Đã mở phòng thi "${name}" (Mã: ${pass})!`);
+        showToast(`Đã xuất bản & đồng bộ phòng thi "${room.name}" (Mã: ${room.pass})!`);
+      }
+
+      document.getElementById('btn-preview-room-exam').addEventListener('click', () => {
+        const draft = buildRoomDraftFromForm();
+        if (draft) openRoomPreviewModal(draft);
+      });
+
+      document.getElementById('btn-preview-reshuffle').addEventListener('click', () => {
+        const draft = buildRoomDraftFromForm();
+        if (draft) {
+          openRoomPreviewModal(draft);
+          showToast('Đã xáo chọn bộ câu hỏi mới!');
+        }
+      });
+
+      const closePreviewModal = () => document.getElementById('modal-room-preview').classList.add('hidden');
+      document.getElementById('btn-preview-close').addEventListener('click', closePreviewModal);
+      document.getElementById('btn-preview-close-top').addEventListener('click', closePreviewModal);
+      document.getElementById('btn-preview-publish').addEventListener('click', () => publishRoomDraft(pendingRoomDraft));
+
+      document.getElementById('btn-create-room').addEventListener('click', async () => {
+        const draft = buildRoomDraftFromForm();
+        if (draft) await publishRoomDraft(draft);
+      });
+
+      // Global Anti-cheat: Track Screen / Tab Exits during Active Exam
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && activeExam && !activeExam.submitted) {
+          recordExamScreenExit('Chuyển tab / Ẩn trình duyệt');
+        }
+      });
+      window.addEventListener('blur', () => {
+        if (activeExam && !activeExam.submitted) {
+          recordExamScreenExit('Rời khỏi cửa sổ thi');
+        }
+      });
+
+      document.getElementById('btn-export-scores-csv').addEventListener('click', async () => {
+        const { scores } = await fetchFirebaseData();
+        if (!scores.length) {
+          showToast('Chưa có dữ liệu điểm để xuất!', 'info');
+          return;
+        }
+        const rows = [['Ho va ten', 'Lop', 'De / Phong', 'Ma phong', 'Diem', 'So lan thoat man hinh', 'Thoi gian']];
+        scores.forEach(item => {
+          rows.push([
+            item.studentName || '',
+            item.studentClass || '',
+            (item.title || '').replace(/,/g, ';'),
+            item.roomCode || '-',
+            Number(item.score || 0).toFixed(2),
+            String(Number(item.exitCount || 0)),
+            item.date || ''
+          ]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Bang_Diem_Chuyen_Sinh_9_${new Date().toISOString().slice(0,10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất bảng điểm CSV!');
       });
 
       document.getElementById('upload-html-file').addEventListener('change', (e) => {
@@ -4553,6 +5300,7 @@
         if (!state.customExams.some(x => x.id === pendingEquivalentExam.id)) {
           state.customExams.unshift(pendingEquivalentExam);
           saveState();
+          syncUploadedBankToFirebase(pendingEquivalentExam);
           renderTeacherUploadedExamsList();
           renderPracticeSetup();
           showToast('Đã lưu đề tương đương vào kho Luyện đề & Phòng thi!');
@@ -4569,6 +5317,7 @@
       // Initial render
       renderDashboard();
       fetchFirebaseData();
+      logStudentAccess('Truy cập ứng dụng', 'Mở hệ thống Ôn thi Chuyên Sinh 9');
       lucide.createIcons();
     });
   </script>
