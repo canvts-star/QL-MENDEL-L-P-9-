@@ -8,6 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1354,7 +1356,7 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nguồn câu hỏi ra đề</label>
                 <select id="room-source" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 font-semibold text-indigo-900 text-xs sm:text-sm">
                   <option value="builtin">Ngân hàng có sẵn (800 câu SGK KHTN 9)</option>
-                  <option value="uploaded">Ngân hàng đề Giáo viên Upload (.HTML / .TXT)</option>
+                  <option value="uploaded">Ngân hàng đề Giáo viên Upload (.DOCX / .PDF / .HTML)</option>
                 </select>
               </div>
 
@@ -1471,26 +1473,31 @@
             </div>
           </div>
 
-          <!-- Upload HTML/TXT Exam (Auto detect red answers) + Uploaded Bank -->
+          <!-- Upload DOCX / PDF / HTML / TXT Exam + Uploaded Bank -->
           <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-600"></i>Ngân hàng đề Upload (.HTML / .TXT — Tự nhận đáp án tô đỏ)
+                <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-600"></i>Ngân hàng đề Upload (.DOCX / .PDF / .HTML)
               </h3>
               <button id="btn-load-sample-upload" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Nạp đề mẫu để thử
               </button>
             </div>
-            <p class="text-xs text-slate-500">Tải lên file <code>.html</code> xuất từ Word (có <code>Câu 1.</code>, đáp án đúng tô đỏ, hỗ trợ Trắc nghiệm, Đúng/Sai a-d và Trả lời ngắn) hoặc file <code>.txt</code>. Đề upload được đồng bộ Firebase để chọn ra đề phòng thi ngay bên trái.</p>
+            <div class="rounded-xl bg-emerald-50/60 border border-emerald-200 p-3 text-xs text-slate-700 space-y-1">
+              <div class="font-bold text-emerald-900">Quy tắc tự động nhận dạng đáp án khi tải lên .DOCX / .PDF / .HTML:</div>
+              <div>• <b>Trắc nghiệm nhiều lựa chọn (A, B, C, D):</b> Đáp án đúng <span class="text-rose-600 font-bold">tô đỏ</span> hoặc <span class="underline font-bold">gạch đít</span> (chữ cái hoặc cả câu).</div>
+              <div>• <b>Trắc nghiệm Đúng – Sai (a, b, c, d):</b> Ý đúng <span class="text-rose-600 font-bold">tô đỏ</span> hoặc <span class="underline font-bold">gạch đít</span>; ý còn lại là Sai.</div>
+              <div>• <b>Trả lời ngắn:</b> Ghi rõ <code class="text-rose-600 font-bold bg-white px-1 rounded">Đáp án : ......</code> và <span class="text-rose-600 font-bold">tô đỏ</span>.</div>
+            </div>
             <div class="flex flex-col sm:flex-row gap-3">
               <input id="upload-exam-title" type="text" placeholder="Tên bộ đề mới (VD: Ngân hàng Chuyên đề Mendel)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer text-center transition whitespace-nowrap">
-                Chọn file .HTML / .TXT
-                <input id="upload-html-file" type="file" accept=".html,.htm,.txt" class="hidden" />
+              <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer text-center transition whitespace-nowrap flex items-center justify-center gap-1.5">
+                <i data-lucide="file-up" class="w-4 h-4"></i>Chọn .DOCX / .PDF / .HTML
+                <input id="upload-html-file" type="file" accept=".docx,.pdf,.html,.htm,.txt" class="hidden" />
               </label>
             </div>
             <div id="upload-preview-status" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200">
-              Chưa chọn file. Khi tải file HTML xuất từ Word, hệ thống tự động tách câu hỏi, nhận diện đáp án tô đỏ, phân loại Chương (XI–XIV), lưu kho và đồng bộ Firebase.
+              Chưa chọn file. Hỗ trợ trực tiếp file <b>Word (.docx)</b>, <b>PDF (.pdf)</b>, <b>.html</b> và <b>.txt</b> — tự động nhận diện đáp án tô đỏ / gạch đít, đồng bộ Firebase để tạo đề phòng thi ngay bên trái.
             </div>
             <div class="pt-2 border-t border-slate-100">
               <div class="text-xs font-bold text-slate-700 mb-2">Kho đề giáo viên đã tải lên / đã tạo:</div>
@@ -3951,82 +3958,465 @@
       showToast('Đã xoá đề khỏi kho giáo viên', 'info');
     };
 
-    function parseUploadedHtmlExam(rawText, title) {
-      const isHtml = /<[a-z][\s\S]*>/i.test(rawText);
-      const blocks = [];
+    // --- Color & Underline Detection Helpers ---
+    function isHexRedColor(hex) {
+      if (!hex) return false;
+      const clean = String(hex).replace('#', '').trim().toUpperCase();
+      if (clean === 'RED') return true;
+      if (!/^[0-9A-F]{6}$/.test(clean)) return false;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return r >= 135 && g <= 105 && b <= 105 && (r - Math.max(g, b)) >= 55;
+    }
 
-      if (isHtml) {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(rawText, 'text/html');
-        Array.from(doc.querySelectorAll('p, div, li')).forEach(el => {
-          // Avoid duplicating parent container divs that wrap p/li
-          if (el.tagName === 'DIV' && el.querySelector('p, li')) return;
-          const text = el.textContent.trim().replace(/\s+/g, ' ');
-          if (!text) return;
-          const html = el.innerHTML.toLowerCase();
-          const styleAttr = (el.getAttribute('style') || '').toLowerCase();
-          const isRed = html.includes('color:red') || html.includes('color: red') || html.includes('#ff0000') || html.includes('rgb(255, 0, 0)') || html.includes('#c00000') || styleAttr.includes('red') || styleAttr.includes('#ff0000');
-          blocks.push({ text, isRed });
+    function isCssRedColor(str) {
+      if (!str) return false;
+      const low = String(str).toLowerCase();
+      if (/color\s*:\s*red\b|color\s*:\s*darkred\b|color\s*:\s*crimson\b|color\s*:\s*firebrick\b/.test(low)) return true;
+      const hexMatch = low.match(/#([0-9a-f]{6})\b/g);
+      if (hexMatch && hexMatch.some(h => isHexRedColor(h))) return true;
+      const rgbMatch = low.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);
+      if (rgbMatch) {
+        const r = Number(rgbMatch[1]), g = Number(rgbMatch[2]), b = Number(rgbMatch[3]);
+        if (r >= 135 && g <= 105 && b <= 105 && (r - Math.max(g, b)) >= 55) return true;
+      }
+      return false;
+    }
+
+    function isPdfRgbRed(r, g, b) {
+      const rr = r > 1 ? r / 255 : r;
+      const gg = g > 1 ? g / 255 : g;
+      const bb = b > 1 ? b / 255 : b;
+      return rr >= 0.52 && gg <= 0.40 && bb <= 0.40 && (rr - Math.max(gg, bb)) >= 0.22;
+    }
+
+    function isPdfCmykRed(c, m, y, k) {
+      const r = (1 - c) * (1 - k);
+      const g = (1 - m) * (1 - k);
+      const b = (1 - y) * (1 - k);
+      return isPdfRgbRed(r, g, b);
+    }
+
+    // Build styled line object from array of { text, isRed, isUnderlined } runs
+    function makeStyledLine(runs) {
+      let full = '';
+      const mapped = [];
+      runs.forEach(run => {
+        if (!run || !run.text) return;
+        const t = String(run.text).replace(/\u00A0/g, ' ');
+        const start = full.length;
+        full += t;
+        mapped.push({ start, end: full.length, text: t, isRed: !!run.isRed, isUnderlined: !!run.isUnderlined });
+      });
+      const trimmed = full.trim();
+      if (!trimmed) return null;
+      const leadTrim = full.length - full.trimStart().length;
+      const adjusted = mapped.map(m => ({
+        start: Math.max(0, m.start - leadTrim),
+        end: Math.max(0, m.end - leadTrim),
+        text: m.text,
+        isRed: m.isRed,
+        isUnderlined: m.isUnderlined
+      }));
+      const isRed = adjusted.some(m => m.isRed && m.text.trim().length > 0);
+      const isUnderlined = adjusted.some(m => m.isUnderlined && m.text.trim().length > 0);
+      return { text: trimmed, runs: adjusted, isRed, isUnderlined };
+    }
+
+    function checkSpanStyle(lineObj, startIdx, endIdx) {
+      if (!lineObj || !lineObj.runs || lineObj.runs.length === 0) {
+        return { isRed: !!(lineObj && lineObj.isRed), isUnderlined: !!(lineObj && lineObj.isUnderlined) };
+      }
+      let isRed = false;
+      let isUnderlined = false;
+      lineObj.runs.forEach(r => {
+        const ovStart = Math.max(startIdx, r.start);
+        const ovEnd = Math.min(endIdx, r.end);
+        if (ovEnd > ovStart) {
+          const slice = lineObj.text.slice(ovStart, ovEnd).trim();
+          if (slice.length > 0) {
+            if (r.isRed) isRed = true;
+            if (r.isUnderlined) isUnderlined = true;
+          }
+        }
+      });
+      return { isRed, isUnderlined };
+    }
+
+    // --- 1. DOCX Extractor (JSZip + word/document.xml) ---
+    async function extractDocxLines(arrayBuffer) {
+      if (typeof JSZip === 'undefined') {
+        throw new Error('Thư viện đọc file .docx (JSZip) chưa sẵn sàng. Hãy kiểm tra kết nối mạng.');
+      }
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const docFile = zip.file('word/document.xml');
+      if (!docFile) throw new Error('Không tìm thấy nội dung word/document.xml trong tệp .docx.');
+      const xmlStr = await docFile.async('string');
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+      const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+
+      const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS(W_NS, 'p'));
+      const lines = [];
+
+      paragraphs.forEach(p => {
+        let currentRuns = [];
+        const flushLine = () => {
+          const lineObj = makeStyledLine(currentRuns);
+          if (lineObj) lines.push(lineObj);
+          currentRuns = [];
+        };
+
+        const rNodes = Array.from(p.getElementsByTagNameNS(W_NS, 'r'));
+        rNodes.forEach(r => {
+          const rPr = r.getElementsByTagNameNS(W_NS, 'rPr')[0];
+          let isRed = false;
+          let isUnderlined = false;
+
+          if (rPr) {
+            const colorEl = rPr.getElementsByTagNameNS(W_NS, 'color')[0];
+            if (colorEl) {
+              const val = colorEl.getAttributeNS(W_NS, 'val') || colorEl.getAttribute('w:val') || '';
+              if (isHexRedColor(val)) isRed = true;
+            }
+            const hlEl = rPr.getElementsByTagNameNS(W_NS, 'highlight')[0];
+            if (hlEl) {
+              const hval = (hlEl.getAttributeNS(W_NS, 'val') || hlEl.getAttribute('w:val') || '').toLowerCase();
+              if (hval === 'red' || hval === 'darkred') isRed = true;
+            }
+            const uEl = rPr.getElementsByTagNameNS(W_NS, 'u')[0];
+            if (uEl) {
+              const uval = (uEl.getAttributeNS(W_NS, 'val') || uEl.getAttribute('w:val') || 'single').toLowerCase();
+              if (uval !== 'none' && uval !== 'false' && uval !== '0') isUnderlined = true;
+            }
+          }
+
+          Array.from(r.childNodes).forEach(child => {
+            const local = child.localName;
+            if (local === 't') {
+              currentRuns.push({ text: child.textContent || '', isRed, isUnderlined });
+            } else if (local === 'tab') {
+              currentRuns.push({ text: '   ', isRed: false, isUnderlined: false });
+            } else if (local === 'br' || local === 'cr') {
+              flushLine();
+            }
+          });
         });
-      } else {
-        rawText.split(/\r?\n/).forEach(line => {
-          const text = line.trim();
-          if (text) blocks.push({ text, isRed: text.startsWith('*') || /\[đúng\]|\(đúng\)/i.test(text) });
+        flushLine();
+      });
+
+      return lines;
+    }
+
+    // --- 2. PDF Extractor (PDF.js Text + OperatorList Color & Underline Detection) ---
+    async function extractPdfLines(arrayBuffer) {
+      if (typeof pdfjsLib === 'undefined') {
+        throw new Error('Thư viện đọc file .pdf (PDF.js) chưa sẵn sàng. Hãy kiểm tra kết nối mạng.');
+      }
+      if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const OPS = pdfjsLib.OPS || {};
+      const allLines = [];
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const [textContent, opList] = await Promise.all([
+          page.getTextContent(),
+          page.getOperatorList().catch(() => null)
+        ]);
+
+        // Collect text-op colors and horizontal underline segments from PDF operators
+        const textOpRedFlags = [];
+        const underlines = [];
+
+        if (opList && opList.fnArray) {
+          let curRed = false;
+          const stateStack = [];
+          for (let i = 0; i < opList.fnArray.length; i++) {
+            const fn = opList.fnArray[i];
+            const args = opList.argsArray[i] || [];
+            if (fn === OPS.save) {
+              stateStack.push(curRed);
+            } else if (fn === OPS.restore) {
+              if (stateStack.length > 0) curRed = stateStack.pop();
+            } else if (fn === OPS.setFillRGBColor && args.length >= 3) {
+              curRed = isPdfRgbRed(args[0], args[1], args[2]);
+            } else if (fn === OPS.setFillCMYKColor && args.length >= 4) {
+              curRed = isPdfCmykRed(args[0], args[1], args[2], args[3]);
+            } else if (fn === OPS.setFillGray) {
+              curRed = false;
+            } else if (fn === OPS.showText || fn === OPS.showSpacedText || fn === OPS.nextLineShowText) {
+              textOpRedFlags.push(curRed);
+            } else if (fn === OPS.constructPath && args.length >= 2) {
+              const subOps = args[0] || [];
+              const coords = args[1] || [];
+              let ci = 0;
+              let lastX = 0, lastY = 0;
+              for (let k = 0; k < subOps.length; k++) {
+                const sop = subOps[k];
+                if (sop === OPS.moveTo) {
+                  lastX = coords[ci++]; lastY = coords[ci++];
+                } else if (sop === OPS.lineTo) {
+                  const nx = coords[ci++], ny = coords[ci++];
+                  if (Math.abs(ny - lastY) <= 1.8 && Math.abs(nx - lastX) >= 5) {
+                    underlines.push({ x1: Math.min(lastX, nx), x2: Math.max(lastX, nx), y: (lastY + ny) / 2 });
+                  }
+                  lastX = nx; lastY = ny;
+                } else if (sop === OPS.rectangle) {
+                  const rx = coords[ci++], ry = coords[ci++], rw = coords[ci++], rh = coords[ci++];
+                  if (Math.abs(rh) <= 3.5 && Math.abs(rw) >= 5) {
+                    underlines.push({ x1: Math.min(rx, rx + rw), x2: Math.max(rx, rx + rw), y: ry });
+                  }
+                } else if (sop === OPS.curveTo) {
+                  ci += 6;
+                } else if (sop === OPS.curveTo2 || sop === OPS.curveTo3) {
+                  ci += 4;
+                }
+              }
+            }
+          }
+        }
+
+        // Group text items into visual lines by Y coordinate
+        const items = (textContent.items || []).filter(it => it.str && it.str.length > 0);
+        const pageRows = [];
+        let opIdx = 0;
+
+        items.forEach(it => {
+          const x = it.transform ? it.transform[4] : 0;
+          const y = it.transform ? it.transform[5] : 0;
+          const w = it.width || (it.str.length * 4.5);
+          const isRed = opIdx < textOpRedFlags.length ? textOpRedFlags[opIdx] : false;
+          if (it.str.trim().length > 0) opIdx++;
+
+          const isUnderlined = underlines.some(u =>
+            u.y >= y - 5 && u.y <= y + 2.5 &&
+            Math.min(x + w, u.x2) - Math.max(x, u.x1) >= Math.min(w * 0.4, 5)
+          );
+
+          let row = pageRows.find(r => Math.abs(r.y - y) <= 4.5);
+          if (!row) {
+            row = { y, runs: [] };
+            pageRows.push(row);
+          }
+          row.runs.push({ x, w, text: it.str, isRed, isUnderlined });
+        });
+
+        pageRows.sort((a, b) => b.y - a.y);
+        pageRows.forEach(row => {
+          row.runs.sort((a, b) => a.x - b.x);
+          const mergedRuns = [];
+          row.runs.forEach((r, idx) => {
+            if (idx > 0) {
+              const prev = row.runs[idx - 1];
+              const gap = r.x - (prev.x + prev.w);
+              if (gap > 2.5) mergedRuns.push({ text: gap > 14 ? '   ' : ' ', isRed: false, isUnderlined: false });
+            }
+            mergedRuns.push({ text: r.text, isRed: r.isRed, isUnderlined: r.isUnderlined });
+          });
+          const lineObj = makeStyledLine(mergedRuns);
+          if (lineObj) allLines.push(lineObj);
         });
       }
+      return allLines;
+    }
 
+    // --- 3. HTML / TXT Extractor (Preserving inline red + underline runs) ---
+    function extractHtmlOrTxtLines(rawText) {
+      const isHtml = /<[a-z][\s\S]*>/i.test(rawText);
+      const lines = [];
+      if (!isHtml) {
+        rawText.split(/\r?\n/).forEach(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          const isRed = trimmed.startsWith('*') || /\[đúng\]|\(đúng\)/i.test(trimmed);
+          lines.push(makeStyledLine([{ text: trimmed, isRed, isUnderlined: false }]));
+        });
+        return lines.filter(Boolean);
+      }
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawText, 'text/html');
+      const blockEls = Array.from(doc.querySelectorAll('p, div, li, tr'));
+      blockEls.forEach(el => {
+        if ((el.tagName === 'DIV' || el.tagName === 'TR') && el.querySelector('p, li')) return;
+        const runs = [];
+        const walk = (node, pRed, pUnd) => {
+          if (node.nodeType === 3) {
+            if (node.nodeValue) runs.push({ text: node.nodeValue, isRed: pRed, isUnderlined: pUnd });
+            return;
+          }
+          if (node.nodeType !== 1) return;
+          const tag = node.tagName.toUpperCase();
+          if (tag === 'BR') {
+            const lineObj = makeStyledLine(runs.splice(0, runs.length));
+            if (lineObj) lines.push(lineObj);
+            return;
+          }
+          const styleAttr = (node.getAttribute('style') || '').toLowerCase();
+          const colorAttr = (node.getAttribute('color') || '').toLowerCase();
+          const isRed = pRed || isCssRedColor(styleAttr) || isHexRedColor(colorAttr) || colorAttr === 'red';
+          const isUnd = pUnd || tag === 'U' || /text-decoration[^;]*underline|border-bottom\s*:/.test(styleAttr);
+          Array.from(node.childNodes).forEach(ch => walk(ch, isRed, isUnd));
+        };
+        walk(el, false, false);
+        const lineObj = makeStyledLine(runs);
+        if (lineObj) lines.push(lineObj);
+      });
+      return lines;
+    }
+
+    // --- 4. Unified Exam Parser (MCQ: Red/Underline, TF: Red/Underline, Short: "Đáp án : ..." Red) ---
+    function parseStyledLinesToExam(lines, title, formatLabel = 'HTML') {
       const questions = [];
       let currentQ = null;
+      let currentSectionHint = ''; // 'mcq' | 'tf' | 'short'
 
       const finalizeCurrent = () => {
         if (!currentQ) return;
-        if (currentQ.type === 'mcq' && currentQ.opts.length >= 2) questions.push(classifyQuestionMetadata(currentQ));
-        else if (currentQ.type === 'tf' && currentQ.items.length >= 2) questions.push(classifyQuestionMetadata(currentQ));
-        else if (currentQ.type === 'short' && currentQ.ans) questions.push(classifyQuestionMetadata(currentQ));
+        if (currentQ.type === 'mcq' && currentQ.opts.length >= 2) {
+          questions.push(classifyQuestionMetadata(currentQ));
+        } else if (currentQ.type === 'tf' && currentQ.items.length >= 2) {
+          questions.push(classifyQuestionMetadata(currentQ));
+        } else if (currentQ.type === 'short' && String(currentQ.ans || '').trim() !== '') {
+          questions.push(classifyQuestionMetadata(currentQ));
+        }
       };
 
-      blocks.forEach(({ text, isRed }) => {
-        const cleanLine = text.replace(/^\*+\s*/, '');
-        if (/^Câu\s*\d+[\.\:\s]/i.test(cleanLine)) {
+      lines.forEach(lineObj => {
+        if (!lineObj || !lineObj.text) return;
+        const rawLine = lineObj.text.replace(/^\*+\s*/, '');
+
+        // Detect Section Headers (Phần I / II / III)
+        if (/^PHẦN\s*(I|1)\b|trắc nghiệm nhiều (phương án|lựa chọn)/i.test(rawLine)) {
+          currentSectionHint = 'mcq';
+          return;
+        }
+        if (/^PHẦN\s*(II|2)\b|trắc nghiệm đúng\s*[-–]?\s*sai/i.test(rawLine)) {
+          currentSectionHint = 'tf';
+          return;
+        }
+        if (/^PHẦN\s*(III|3)\b|trả lời ngắn/i.test(rawLine)) {
+          currentSectionHint = 'short';
+          return;
+        }
+
+        // Detect New Question: "Câu 1." / "Câu 1:" / "Bài 1."
+        if (/^(Câu|Bài)\s*\d+[\.\:\s]/i.test(rawLine)) {
           finalizeCurrent();
-          const qText = cleanLine.replace(/^Câu\s*\d+[\.\:]?\s*/i, '');
-          const isShortHint = /trả lời ngắn|tính\s|bao nhiêu/i.test(qText) && !/đúng\s*hay\s*sai/i.test(qText);
+          let qText = rawLine.replace(/^(Câu|Bài)\s*\d+[\.\:]?\s*/i, '').trim();
+          let inlineShortAns = null;
+          // Check if "Đáp án : ..." is attached at the end of the same question line
+          const inlineAnsMatch = qText.match(/Đáp\s*án\s*[:：]\s*(.+)$/i);
+          if (inlineAnsMatch) {
+            inlineShortAns = inlineAnsMatch[1].trim();
+            qText = qText.slice(0, inlineAnsMatch.index).trim();
+          }
           currentQ = {
             id: 'cust_' + Date.now() + '_' + questions.length,
-            type: 'mcq',
+            type: currentSectionHint || 'mcq',
             chapter: 11,
             q: qText,
             opts: [],
             items: [],
             ans: 0,
             unit: '',
-            exp: 'Câu hỏi trích xuất từ đề giáo viên tải lên.',
-            _shortHint: isShortHint
+            exp: `Câu hỏi trích xuất từ đề giáo viên tải lên (${formatLabel}).`,
+            _ansMarked: false
           };
-        } else if (currentQ && /^[A-D][\.\)]\s*/.test(cleanLine)) {
-          const cleanOpt = cleanLine.replace(/^[A-D][\.\)]\s*/, '').replace(/\s*\[đúng\]/i, '');
-          if (isRed) currentQ.ans = currentQ.opts.length;
-          currentQ.opts.push(cleanOpt);
-        } else if (currentQ && /^[a-d][\.\)]\s*/.test(cleanLine)) {
-          currentQ.type = 'tf';
-          const ansBool = /\[đúng\]|\(đúng\)/i.test(cleanLine) ? true : (/\[sai\]|\(sai\)/i.test(cleanLine) ? false : isRed);
-          const cleanItem = cleanLine.replace(/\s*\[(đúng|sai)\]|\s*\((đúng|sai)\)/gi, '');
-          currentQ.items.push({ text: cleanItem, ans: ansBool });
-        } else if (currentQ && /^Đáp\s*án[\:\s]/i.test(cleanLine)) {
-          const val = cleanLine.replace(/^Đáp\s*án[\:\s]+/i, '').trim();
-          if (currentQ.opts.length === 0 && currentQ.items.length === 0) {
+          if (inlineShortAns) {
             currentQ.type = 'short';
-            const numMatch = val.match(/[\d.,]+/);
-            currentQ.ans = numMatch ? numMatch[0].replace(',', '.') : val;
-            currentQ.unit = val.replace(numMatch ? numMatch[0] : '', '').trim();
+            const numMatch = inlineShortAns.match(/^-?[\d.,/]+/);
+            currentQ.ans = numMatch ? numMatch[0].replace(',', '.') : inlineShortAns;
+            currentQ.unit = numMatch ? inlineShortAns.slice(numMatch[0].length).trim() : '';
           }
+          return;
+        }
+
+        if (!currentQ) return;
+
+        // Detect Short Answer / Explicit Answer Line: "Đáp án : ......"
+        const ansLineMatch = rawLine.match(/^Đáp\s*án\s*[:：]\s*(.+)$/i);
+        if (ansLineMatch) {
+          const valRaw = ansLineMatch[1].trim().replace(/\.+$/, '').trim();
+          if (currentQ.opts.length > 0 && /^[A-D]$/i.test(valRaw)) {
+            currentQ.ans = ['A', 'B', 'C', 'D'].indexOf(valRaw.toUpperCase());
+            currentQ._ansMarked = true;
+          } else if (currentQ.opts.length === 0 && currentQ.items.length === 0) {
+            currentQ.type = 'short';
+            const numMatch = valRaw.match(/^-?[\d.,/]+/);
+            currentQ.ans = numMatch ? numMatch[0].replace(',', '.') : valRaw;
+            currentQ.unit = numMatch ? valRaw.slice(numMatch[0].length).trim() : '';
+            currentQ._ansMarked = lineObj.isRed || true;
+          }
+          return;
+        }
+
+        // Detect MCQ Options (supports 1 or multiple options on the same line: "A. ... B. ... C. ... D. ...")
+        if (/^[A-D][\.\)]\s*/.test(rawLine)) {
+          currentQ.type = 'mcq';
+          const optRegex = /(?:^|\s{2,}|\t)([A-D])[\.\)]\s*/g;
+          const matches = [];
+          let m;
+          while ((m = optRegex.exec(rawLine)) !== null) {
+            matches.push({ idx: m.index, letterStart: m.index + m[0].indexOf(m[1]), contentStart: m.index + m[0].length, letter: m[1] });
+          }
+          if (matches.length === 0) {
+            matches.push({ idx: 0, letterStart: 0, contentStart: rawLine.replace(/^[A-D][\.\)]\s*/, '').length ? rawLine.match(/^[A-D][\.\)]\s*/)[0].length : 2, letter: rawLine[0] });
+          }
+          matches.forEach((seg, si) => {
+            const segEnd = si + 1 < matches.length ? matches[si + 1].idx : rawLine.length;
+            const optText = rawLine.slice(seg.contentStart, segEnd).trim().replace(/\s*\[đúng\]/i, '');
+            const style = checkSpanStyle(lineObj, seg.letterStart, segEnd);
+            const isCorrect = style.isRed || style.isUnderlined || /\[đúng\]|\(đúng\)/i.test(rawLine.slice(seg.letterStart, segEnd));
+            if (isCorrect) {
+              currentQ.ans = currentQ.opts.length;
+              currentQ._ansMarked = true;
+            }
+            currentQ.opts.push(optText);
+          });
+          return;
+        }
+
+        // Detect True/False Sub-items: "a) ..." / "a. ..."
+        if (/^[a-d][\.\)]\s*/.test(rawLine)) {
+          currentQ.type = 'tf';
+          const tfRegex = /(?:^|\s{2,}|\t)([a-d])[\.\)]\s*/g;
+          const matches = [];
+          let m;
+          while ((m = tfRegex.exec(rawLine)) !== null) {
+            matches.push({ idx: m.index, letterStart: m.index + m[0].indexOf(m[1]), contentStart: m.index + m[0].length });
+          }
+          if (matches.length === 0) {
+            matches.push({ idx: 0, letterStart: 0, contentStart: rawLine.match(/^[a-d][\.\)]\s*/)[0].length });
+          }
+          matches.forEach((seg, si) => {
+            const segEnd = si + 1 < matches.length ? matches[si + 1].idx : rawLine.length;
+            const rawChunk = rawLine.slice(seg.letterStart, segEnd);
+            const style = checkSpanStyle(lineObj, seg.letterStart, segEnd);
+            const explicitTrue = /\[đúng\]|\(đúng\)/i.test(rawChunk);
+            const explicitFalse = /\[sai\]|\(sai\)/i.test(rawChunk);
+            const ansBool = explicitTrue ? true : (explicitFalse ? false : (style.isRed || style.isUnderlined));
+            const cleanItem = rawLine.slice(seg.contentStart, segEnd).trim().replace(/\s*\[(đúng|sai)\]|\s*\((đúng|sai)\)/gi, '');
+            currentQ.items.push({ text: cleanItem, ans: ansBool });
+          });
+          return;
+        }
+
+        // Continuation line for question stem (before options/items start)
+        if (currentQ.opts.length === 0 && currentQ.items.length === 0 && !currentQ._ansMarked) {
+          currentQ.q = (currentQ.q + ' ' + rawLine).trim();
         }
       });
+
       finalizeCurrent();
 
       const statusEl = document.getElementById('upload-preview-status');
       if (questions.length === 0) {
-        statusEl.innerHTML = `<span class="text-rose-600 font-bold">Không tìm thấy câu hỏi chuẩn (Câu 1. / A. B. C. D. hoặc a) b) c) d) hoặc Đáp án:) trong tệp đã tải lên.</span>`;
+        statusEl.innerHTML = `<span class="text-rose-600 font-bold">Không tìm thấy câu hỏi chuẩn</span> trong tệp <b>${formatLabel}</b>. Hãy kiểm tra định dạng <code>Câu 1.</code>, phương án <code>A. B. C. D.</code> (tô đỏ hoặc gạch đít), ý <code>a) b) c) d)</code> (tô đỏ hoặc gạch đít), hoặc <code>Đáp án : ...</code> (tô đỏ).`;
         return;
       }
 
@@ -4035,6 +4425,7 @@
         id: 'up_' + Date.now(),
         title: title || `Đề giáo viên (${questions.length} câu)`,
         isEquivalent: false,
+        sourceFormat: formatLabel,
         matrixSummary: `PI:${bp.byType.mcq} • PII:${bp.byType.tf} • PIII:${bp.byType.short} | Ch.XI:${bp.byChapter[11]}, XII:${bp.byChapter[12]}, XIII:${bp.byChapter[13]}, XIV:${bp.byChapter[14]}`,
         createdAt: new Date().toLocaleString('vi-VN'),
         questions
@@ -4042,12 +4433,49 @@
 
       state.customExams.unshift(newExam);
       saveState();
+      syncUploadedBankToFirebase(newExam);
       renderTeacherUploadedExamsList();
       renderExamAnalyzer(newExam.id);
       renderPracticeSetup();
 
-      statusEl.innerHTML = `<span class="text-emerald-700 font-bold">Thành công!</span> Đã nhập & phân tích <b>${questions.length} câu hỏi</b> (${newExam.matrixSummary}). Thầy có thể nhấn <b>Tạo đề tương đương</b> ngay bên dưới!`;
-      showToast(`Đã phân tích xong đề gồm ${questions.length} câu hỏi!`);
+      // Auto-select the newly uploaded bank in room creator for convenience
+      const upSel = document.getElementById('room-uploaded-select');
+      if (upSel) upSel.value = newExam.id;
+
+      statusEl.innerHTML = `<span class="text-emerald-700 font-bold">Thành công (${formatLabel})!</span> Đã nhập <b>${questions.length} câu hỏi</b> (${bp.byType.mcq} Trắc nghiệm • ${bp.byType.tf} Đúng/Sai • ${bp.byType.short} Trả lời ngắn) & đồng bộ Firebase. Thầy có thể chọn ngay đề này ở mục <b>Ra đề ôn & Mở phòng thi</b> bên trái hoặc nhấn <b>Xem trước đề</b>!`;
+      showToast(`Đã trích xuất ${questions.length} câu từ file ${formatLabel} & đồng bộ Firebase!`);
+    }
+
+    function parseUploadedHtmlExam(rawText, title) {
+      const lines = extractHtmlOrTxtLines(rawText);
+      const isHtml = /<[a-z][\s\S]*>/i.test(rawText);
+      parseStyledLinesToExam(lines, title, isHtml ? 'HTML' : 'TXT');
+    }
+
+    async function handleTeacherFileUpload(file) {
+      if (!file) return;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const title = document.getElementById('upload-exam-title').value.trim() || file.name.replace(/\.(docx|pdf|html?|txt)$/i, '');
+      const statusEl = document.getElementById('upload-preview-status');
+      statusEl.innerHTML = `<span class="text-indigo-700 font-bold">Đang đọc và nhận dạng đáp án từ tệp ${file.name}...</span>`;
+
+      try {
+        if (ext === 'docx') {
+          const buf = await file.arrayBuffer();
+          const lines = await extractDocxLines(buf);
+          parseStyledLinesToExam(lines, title, 'DOCX');
+        } else if (ext === 'pdf') {
+          const buf = await file.arrayBuffer();
+          const lines = await extractPdfLines(buf);
+          parseStyledLinesToExam(lines, title, 'PDF');
+        } else {
+          const text = await file.text();
+          parseUploadedHtmlExam(text, title);
+        }
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-rose-600 font-bold">Lỗi đọc tệp (${ext.toUpperCase()}):</span> ${err && err.message ? err.message : 'Không thể phân tích định dạng tệp này.'}`;
+        showToast('Không đọc được tệp đã chọn!', 'error');
+      }
     }
 
     function loadSampleTeacherUpload() {
@@ -5264,13 +5692,10 @@
         showToast('Đã xuất bảng điểm CSV!');
       });
 
-      document.getElementById('upload-html-file').addEventListener('change', (e) => {
+      document.getElementById('upload-html-file').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        const title = document.getElementById('upload-exam-title').value.trim() || file.name.replace(/\.(html?|txt)$/i, '');
-        const reader = new FileReader();
-        reader.onload = () => parseUploadedHtmlExam(reader.result, title);
-        reader.readAsText(file, 'utf-8');
+        await handleTeacherFileUpload(file);
         e.target.value = '';
       });
 
