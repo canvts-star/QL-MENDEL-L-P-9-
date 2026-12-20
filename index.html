@@ -2199,18 +2199,49 @@
       } catch (e) { /* Offline local fallback */ }
     }
 
+    const LIVE_STORAGE_KEY = 'chuyen_sinh_9_live_sessions_v1';
+    let lastLiveSyncMode = 'checking'; // 'firebase' | 'local' | 'checking'
+
+    function readLocalLiveSessions() {
+      try {
+        const raw = localStorage.getItem(LIVE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) { /* Ignore */ }
+      return Array.isArray(state.liveSessions) ? state.liveSessions : [];
+    }
+
+    function writeLocalLiveSession(sessionObj) {
+      if (!sessionObj || !sessionObj.sessionId) return;
+      const existing = readLocalLiveSessions();
+      const merged = [sessionObj, ...existing.filter(x => x && x.sessionId !== sessionObj.sessionId)].slice(0, 150);
+      state.liveSessions = merged;
+      try {
+        localStorage.setItem(LIVE_STORAGE_KEY, JSON.stringify(merged));
+      } catch (e) { /* Ignore */ }
+      saveState();
+    }
+
     async function syncLiveSessionToFirebase(sessionObj) {
       if (!sessionObj || !sessionObj.sessionId) return;
-      if (!Array.isArray(state.liveSessions)) state.liveSessions = [];
-      state.liveSessions = [sessionObj, ...state.liveSessions.filter(x => x.sessionId !== sessionObj.sessionId)].slice(0, 120);
-      saveState();
+      writeLocalLiveSession(sessionObj);
       try {
-        await fetch(`${FIREBASE_BASE}/live_sessions/${encodeURIComponent(sessionObj.sessionId)}.json`, {
+        const res = await fetch(`${FIREBASE_BASE}/live_sessions/${encodeURIComponent(sessionObj.sessionId)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sessionObj)
+          body: JSON.stringify(sessionObj),
+          keepalive: true
         });
-      } catch (e) { /* Offline local fallback */ }
+        if (res.ok) {
+          lastLiveSyncMode = 'firebase';
+        } else {
+          lastLiveSyncMode = 'local';
+        }
+      } catch (e) {
+        lastLiveSyncMode = 'local';
+      }
     }
 
     function countAnsweredInExam(exam) {
@@ -2225,93 +2256,144 @@
       return cnt;
     }
 
-    function syncActiveExamLiveProgress(statusOverride = null, extra = {}) {
-      if (!activeExam || !activeExam.sessionId) return;
+    function buildLivePayloadFromExam(exam, statusOverride = null, extra = {}) {
       const now = Date.now();
-      const status = statusOverride || (activeExam.submitted ? 'submitted' : 'in_progress');
-      if (!statusOverride && now - (activeExam.lastLivePushTs || 0) < 3500) return;
-      activeExam.lastLivePushTs = now;
-      const payload = {
-        sessionId: activeExam.sessionId,
-        studentName: state.studentName || 'Chưa đăng nhập',
+      const status = statusOverride || (exam.submitted ? 'submitted' : 'in_progress');
+      return {
+        sessionId: exam.sessionId,
+        studentName: state.studentName || 'Học sinh',
         studentClass: state.studentClass || '-',
-        title: activeExam.title || 'Bài luyện tập',
-        roomCode: activeExam.roomCode || 'Tự luyện',
+        title: exam.title || 'Bài luyện tập',
+        roomCode: exam.roomCode || 'Tự luyện',
         status: status,
-        currentIndex: (activeExam.currentIndex || 0) + 1,
-        answeredCount: countAnsweredInExam(activeExam),
-        totalQuestions: (activeExam.questions || []).length,
-        remainingSec: Math.max(0, activeExam.remainingSec || 0),
-        exitCount: activeExam.exitCount || 0,
-        startedAt: activeExam.startedAt || new Date().toLocaleTimeString('vi-VN'),
+        currentIndex: (exam.currentIndex || 0) + 1,
+        answeredCount: countAnsweredInExam(exam),
+        totalQuestions: (exam.questions || []).length,
+        remainingSec: Math.max(0, exam.remainingSec || 0),
+        exitCount: exam.exitCount || 0,
+        startedAt: exam.startedAt || new Date().toLocaleTimeString('vi-VN'),
         lastActiveTs: now,
         lastActiveTime: new Date().toLocaleTimeString('vi-VN'),
         ...extra
       };
+    }
+
+    function syncActiveExamLiveProgress(statusOverride = null, extra = {}) {
+      if (!activeExam || !activeExam.sessionId) return;
+      const now = Date.now();
+      // Throttle only passive updates; ALWAYS push immediately when statusOverride is given
+      if (!statusOverride && now - (activeExam.lastLivePushTs || 0) < 2500) return;
+      activeExam.lastLivePushTs = now;
+      const payload = buildLivePayloadFromExam(activeExam, statusOverride, extra);
       syncLiveSessionToFirebase(payload);
     }
 
+    async function safeFetchFirebaseNode(path) {
+      try {
+        const sep = path.includes('?') ? '&' : '?';
+        const res = await fetch(`${FIREBASE_BASE}/${path}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return { ok: false, data: null };
+        const data = await res.json();
+        return { ok: true, data };
+      } catch (e) {
+        return { ok: false, data: null };
+      }
+    }
+
     async function fetchFirebaseData() {
+      const localLive = readLocalLiveSessions();
       const result = {
         scores: [...(state.history || [])],
         rooms: [...(state.rooms || [])],
         accessLogs: [...(state.accessLogs || [])],
         uploadedBanks: [...(state.customExams || [])],
-        liveSessions: [...(state.liveSessions || [])]
+        liveSessions: [...localLive]
       };
-      try {
-        const [scoresRes, roomsRes, logsRes, banksRes, liveRes] = await Promise.all([
-          fetch(`${FIREBASE_BASE}/scores.json`),
-          fetch(`${FIREBASE_BASE}/rooms.json`),
-          fetch(`${FIREBASE_BASE}/access_logs.json`),
-          fetch(`${FIREBASE_BASE}/uploaded_banks.json`),
-          fetch(`${FIREBASE_BASE}/live_sessions.json`)
-        ]);
-        if (scoresRes.ok) {
-          const data = await scoresRes.json();
-          if (data && typeof data === 'object') {
-            const remoteScores = Object.values(data).filter(Boolean);
-            const map = new Map();
-            [...remoteScores, ...(state.history || [])].forEach(item => { if (item && item.id) map.set(item.id, item); });
-            result.scores = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-          }
+
+      const [scoresNode, roomsNode, logsNode, banksNode, liveNode] = await Promise.all([
+        safeFetchFirebaseNode('scores.json'),
+        safeFetchFirebaseNode('rooms.json'),
+        safeFetchFirebaseNode('access_logs.json'),
+        safeFetchFirebaseNode('uploaded_banks.json'),
+        safeFetchFirebaseNode('live_sessions.json')
+      ]);
+
+      let anyFirebaseOk = false;
+
+      if (scoresNode.ok) {
+        anyFirebaseOk = true;
+        if (scoresNode.data && typeof scoresNode.data === 'object') {
+          const map = new Map();
+          [...Object.values(scoresNode.data).filter(Boolean), ...(state.history || [])].forEach(item => {
+            if (item && item.id) map.set(item.id, item);
+          });
+          result.scores = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
         }
-        if (roomsRes.ok) {
-          const rdata = await roomsRes.json();
-          if (rdata && typeof rdata === 'object') {
-            const rmap = new Map();
-            [...(state.rooms || []), ...Object.values(rdata).filter(Boolean)].forEach(r => { if (r && r.pass) rmap.set(r.pass, r); });
-            result.rooms = Array.from(rmap.values());
-          }
+      }
+
+      if (roomsNode.ok) {
+        anyFirebaseOk = true;
+        if (roomsNode.data && typeof roomsNode.data === 'object') {
+          const rmap = new Map();
+          [...(state.rooms || []), ...Object.values(roomsNode.data).filter(Boolean)].forEach(r => {
+            if (r && r.pass) rmap.set(r.pass, r);
+          });
+          result.rooms = Array.from(rmap.values());
         }
-        if (logsRes.ok) {
-          const ldata = await logsRes.json();
-          if (ldata && typeof ldata === 'object') {
-            const lmap = new Map();
-            [...Object.values(ldata).filter(Boolean), ...(state.accessLogs || [])].forEach(l => { if (l && l.id) lmap.set(l.id, l); });
-            result.accessLogs = Array.from(lmap.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-          }
+      }
+
+      if (logsNode.ok) {
+        anyFirebaseOk = true;
+        if (logsNode.data && typeof logsNode.data === 'object') {
+          const lmap = new Map();
+          [...Object.values(logsNode.data).filter(Boolean), ...(state.accessLogs || [])].forEach(l => {
+            if (l && l.id) lmap.set(l.id, l);
+          });
+          result.accessLogs = Array.from(lmap.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
         }
-        if (banksRes.ok) {
-          const bdata = await banksRes.json();
-          if (bdata && typeof bdata === 'object') {
-            const bmap = new Map();
-            [...(state.customExams || []), ...Object.values(bdata).filter(Boolean)].forEach(b => { if (b && b.id) bmap.set(b.id, b); });
-            result.uploadedBanks = Array.from(bmap.values());
-            state.customExams = result.uploadedBanks;
-            saveState();
-          }
+      }
+
+      if (banksNode.ok) {
+        anyFirebaseOk = true;
+        if (banksNode.data && typeof banksNode.data === 'object') {
+          const bmap = new Map();
+          [...(state.customExams || []), ...Object.values(banksNode.data).filter(Boolean)].forEach(b => {
+            if (b && b.id) bmap.set(b.id, b);
+          });
+          result.uploadedBanks = Array.from(bmap.values());
+          state.customExams = result.uploadedBanks;
+          saveState();
         }
-        if (liveRes.ok) {
-          const lvdata = await liveRes.json();
-          if (lvdata && typeof lvdata === 'object') {
-            const lvmap = new Map();
-            [...(state.liveSessions || []), ...Object.values(lvdata).filter(Boolean)].forEach(lv => { if (lv && lv.sessionId) lvmap.set(lv.sessionId, lv); });
-            result.liveSessions = Array.from(lvmap.values()).sort((a, b) => (b.lastActiveTs || 0) - (a.lastActiveTs || 0));
-          }
+      }
+
+      const lvmap = new Map();
+      // Merge local sessions first, then remote Firebase sessions (keep newest lastActiveTs per sessionId)
+      const allLiveCandidates = [...localLive];
+      if (liveNode.ok) {
+        anyFirebaseOk = true;
+        lastLiveSyncMode = 'firebase';
+        if (liveNode.data && typeof liveNode.data === 'object') {
+          allLiveCandidates.push(...Object.values(liveNode.data).filter(Boolean));
         }
+      } else {
+        lastLiveSyncMode = 'local';
+      }
+      // Also guarantee any active in-memory exam in this tab is always reflected live
+      if (activeExam && activeExam.sessionId) {
+        allLiveCandidates.push(buildLivePayloadFromExam(activeExam));
+      }
+      allLiveCandidates.forEach(lv => {
+        if (!lv || !lv.sessionId) return;
+        const prev = lvmap.get(lv.sessionId);
+        if (!prev || (lv.lastActiveTs || 0) >= (prev.lastActiveTs || 0)) {
+          lvmap.set(lv.sessionId, lv);
+        }
+      });
+      result.liveSessions = Array.from(lvmap.values()).sort((a, b) => (b.lastActiveTs || 0) - (a.lastActiveTs || 0));
+
+      if (anyFirebaseOk) {
         updateSyncStatus('ok', 'Đồng bộ tự động Firebase • Kết nối trực tuyến');
-      } catch (e) {
+      } else {
         updateSyncStatus('local', 'Chế độ lưu trữ cục bộ • Sẵn sàng ôn tập');
       }
       return result;
@@ -2981,7 +3063,7 @@
         if (!activeExam || activeExam.submitted) return;
         activeExam.remainingSec--;
         updateTimerDisplay();
-        if (activeExam.remainingSec > 0 && activeExam.remainingSec % 15 === 0) {
+        if (activeExam.remainingSec > 0 && activeExam.remainingSec % 5 === 0) {
           syncActiveExamLiveProgress('in_progress');
         }
         if (activeExam.remainingSec <= 0) {
@@ -3635,7 +3717,7 @@
 
     function renderTeacherLiveMonitor(liveSessions) {
       const now = Date.now();
-      const activeCutoff = 5 * 60 * 1000; // active within last 5 minutes
+      const activeCutoff = 15 * 60 * 1000; // active within last 15 minutes (tolerates device clock skew)
       const normalized = (liveSessions || []).map(lv => {
         const isOnline = lv.status === 'in_progress' && (now - (lv.lastActiveTs || 0) <= activeCutoff);
         return { ...lv, isOnline };
@@ -3741,12 +3823,13 @@
         if (state.teacherLoggedIn && autoChk && autoChk.checked && tabEl && !tabEl.classList.contains('hidden')) {
           renderTeacherDashboard();
         }
-      }, 8000);
+      }, 5000);
     }
 
     async function renderTeacherDashboard() {
       const { scores, rooms, accessLogs, liveSessions } = await fetchFirebaseData();
       renderTeacherLiveMonitor(liveSessions || []);
+      if (!teacherLivePollInterval) startTeacherLivePolling();
       renderTeacherUploadedExamsList();
       renderExamAnalyzer(currentAnalyzedExamId);
 
@@ -6088,6 +6171,11 @@
       window.addEventListener('blur', () => {
         if (activeExam && !activeExam.submitted) {
           recordExamScreenExit('Rời khỏi cửa sổ thi');
+        }
+      });
+      window.addEventListener('storage', (e) => {
+        if (e.key === LIVE_STORAGE_KEY && state.teacherLoggedIn) {
+          renderTeacherDashboard();
         }
       });
 
