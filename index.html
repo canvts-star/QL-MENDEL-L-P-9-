@@ -1410,6 +1410,64 @@
           </div>
         </div>
 
+        <!-- LIVE EXAM MONITOR PANEL (FIREBASE REAL-TIME PROGRESS) -->
+        <div class="glass-card rounded-2xl p-5 border-2 border-emerald-200 bg-gradient-to-br from-emerald-50/40 via-white to-blue-50/30 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>TRỰC TUYẾN
+                </span>
+                <h3 class="font-extrabold text-slate-900 text-base">Giám sát Quá trình Làm bài của Học sinh (Firebase)</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Theo dõi số lượt đang thi, tiến độ từng câu hỏi, thời gian còn lại và cảnh báo thoát màn hình của từng cá nhân.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+                <input type="checkbox" id="live-auto-refresh" checked class="rounded text-emerald-600" />
+                <span>Tự cập nhật (8s)</span>
+              </label>
+              <button type="button" id="btn-live-refresh-now" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Cập nhật ngay
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Live KPI Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-white border border-emerald-200 shadow-sm">
+              <div class="text-[11px] font-bold text-emerald-700 uppercase">Đang làm bài (Online)</div>
+              <div id="live-kpi-active" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-blue-200 shadow-sm">
+              <div class="text-[11px] font-bold text-blue-700 uppercase">Đã nộp bài</div>
+              <div id="live-kpi-submitted" class="text-2xl font-extrabold text-blue-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-rose-200 shadow-sm">
+              <div class="text-[11px] font-bold text-rose-700 uppercase">Cảnh báo thoát MH</div>
+              <div id="live-kpi-alerts" class="text-2xl font-extrabold text-rose-600 mt-0.5">0</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold text-slate-600 uppercase">Tổng lượt thi ghi nhận</div>
+              <div id="live-kpi-total" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" id="live-status-filters">
+              <button type="button" data-live-filter="all" class="live-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white transition">Tất cả</button>
+              <button type="button" data-live-filter="in_progress" class="live-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-emerald-50 transition">Đang thi</button>
+              <button type="button" data-live-filter="submitted" class="live-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 transition">Đã nộp</button>
+              <button type="button" data-live-filter="alert" class="live-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-rose-50 transition">Có thoát MH</button>
+            </div>
+            <input id="live-monitor-search" type="text" placeholder="Tìm tên học sinh, lớp, mã phòng..." class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs w-56" />
+          </div>
+
+          <!-- Per-Student Live Progress Table -->
+          <div id="teacher-live-monitor-table" class="overflow-x-auto bg-white rounded-xl border border-slate-200 p-2"></div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Create Online Room / Topic Exam from Built-in or Uploaded Bank -->
           <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
@@ -1697,24 +1755,36 @@
     </div>
   </footer>
 
-  <!-- Student Profile Modal -->
-  <div id="modal-profile" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 animate-fade">
+  <!-- Student Login / Profile Modal (Required before taking exams) -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 animate-fade">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-slate-900 text-lg">Thông tin học sinh</h3>
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Đăng nhập Học sinh</h3>
+            <p class="text-[11px] text-slate-500">Ghi nhận điểm & quá trình làm bài</p>
+          </div>
+        </div>
         <button id="close-profile-modal" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="profile-required-banner" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+        Vui lòng nhập đầy đủ <b>Họ và tên</b> và <b>Lớp</b> trước khi vào làm bài kiểm tra / luyện đề!
       </div>
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên</label>
-          <input id="input-student-name" type="text" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên học sinh <span class="text-rose-600">*</span></label>
+          <input id="input-student-name" type="text" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Lớp / Trường</label>
-          <input id="input-student-class" type="text" placeholder="VD: 9A1 - THCS Thủ Khoa Nghĩa" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Lớp / Trường <span class="text-rose-600">*</span></label>
+          <input id="input-student-class" type="text" placeholder="VD: 9A1 - THCS Thủ Khoa Nghĩa" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
+        <p id="profile-login-error" class="hidden text-xs font-bold text-rose-600"></p>
       </div>
-      <button id="save-profile-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">Lưu thông tin</button>
+      <button id="save-profile-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">Xác nhận & Tiếp tục</button>
     </div>
   </div>
 
@@ -2005,13 +2075,15 @@
     const STORAGE_KEY = 'chuyen_sinh_9_state_v1';
 
     let state = {
-      studentName: 'Học sinh 9',
-      studentClass: '9A1',
+      studentName: '',
+      studentClass: '',
+      studentLoggedIn: false,
       voiceEnabled: true,
       masteredLessons: [],
       wrongQuestionIds: [],
       history: [],
       accessLogs: [],
+      liveSessions: [],
       customExams: [],
       rooms: [
         { id: 'room_demo', name: 'Kiểm tra Chuyên đề Mendel & DNA (Mẫu)', pass: 'SINH9A', duration: 20, scope: '11', active: 'open', createdAt: new Date().toLocaleDateString('vi-VN') }
@@ -2043,11 +2115,13 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           studentName: state.studentName,
           studentClass: state.studentClass,
+          studentLoggedIn: !!state.studentLoggedIn,
           voiceEnabled: state.voiceEnabled,
           masteredLessons: state.masteredLessons,
           wrongQuestionIds: state.wrongQuestionIds,
           history: state.history.slice(0, 80),
           accessLogs: (state.accessLogs || []).slice(0, 200),
+          liveSessions: (state.liveSessions || []).slice(0, 120),
           customExams: state.customExams,
           rooms: state.rooms,
           speedHighScore: state.speedHighScore
@@ -2125,19 +2199,73 @@
       } catch (e) { /* Offline local fallback */ }
     }
 
+    async function syncLiveSessionToFirebase(sessionObj) {
+      if (!sessionObj || !sessionObj.sessionId) return;
+      if (!Array.isArray(state.liveSessions)) state.liveSessions = [];
+      state.liveSessions = [sessionObj, ...state.liveSessions.filter(x => x.sessionId !== sessionObj.sessionId)].slice(0, 120);
+      saveState();
+      try {
+        await fetch(`${FIREBASE_BASE}/live_sessions/${encodeURIComponent(sessionObj.sessionId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sessionObj)
+        });
+      } catch (e) { /* Offline local fallback */ }
+    }
+
+    function countAnsweredInExam(exam) {
+      if (!exam || !exam.questions) return 0;
+      let cnt = 0;
+      exam.questions.forEach(q => {
+        const a = exam.answers[q.id];
+        if (q.type === 'mcq' && a !== undefined) cnt++;
+        else if (q.type === 'short' && a !== undefined && String(a).trim() !== '') cnt++;
+        else if (q.type === 'tf' && a && Object.keys(a).length > 0) cnt++;
+      });
+      return cnt;
+    }
+
+    function syncActiveExamLiveProgress(statusOverride = null, extra = {}) {
+      if (!activeExam || !activeExam.sessionId) return;
+      const now = Date.now();
+      const status = statusOverride || (activeExam.submitted ? 'submitted' : 'in_progress');
+      if (!statusOverride && now - (activeExam.lastLivePushTs || 0) < 3500) return;
+      activeExam.lastLivePushTs = now;
+      const payload = {
+        sessionId: activeExam.sessionId,
+        studentName: state.studentName || 'Chưa đăng nhập',
+        studentClass: state.studentClass || '-',
+        title: activeExam.title || 'Bài luyện tập',
+        roomCode: activeExam.roomCode || 'Tự luyện',
+        status: status,
+        currentIndex: (activeExam.currentIndex || 0) + 1,
+        answeredCount: countAnsweredInExam(activeExam),
+        totalQuestions: (activeExam.questions || []).length,
+        remainingSec: Math.max(0, activeExam.remainingSec || 0),
+        exitCount: activeExam.exitCount || 0,
+        startedAt: activeExam.startedAt || new Date().toLocaleTimeString('vi-VN'),
+        lastActiveTs: now,
+        lastActiveTime: new Date().toLocaleTimeString('vi-VN'),
+        ...extra
+      };
+      syncLiveSessionToFirebase(payload);
+    }
+
     async function fetchFirebaseData() {
       const result = {
         scores: [...(state.history || [])],
         rooms: [...(state.rooms || [])],
         accessLogs: [...(state.accessLogs || [])],
-        uploadedBanks: [...(state.customExams || [])]
+        uploadedBanks: [...(state.customExams || [])],
+        liveSessions: [...(state.liveSessions || [])]
       };
       try {
-        const [scoresRes, roomsRes, logsRes, banksRes] = await Promise.all([
+        const [scoresRes, roomsRes, logsRes, banksRes, liveRes] = await Promise.all([
           fetch(`${FIREBASE_BASE}/scores.json`),
           fetch(`${FIREBASE_BASE}/rooms.json`),
           fetch(`${FIREBASE_BASE}/access_logs.json`),
-          fetch(`${FIREBASE_BASE}/uploaded_banks.json`)
+          fetch(`${FIREBASE_BASE}/uploaded_banks.json`),
+          fetch(`${FIREBASE_BASE}/live_sessions.json`)
         ]);
         if (scoresRes.ok) {
           const data = await scoresRes.json();
@@ -2172,6 +2300,14 @@
             result.uploadedBanks = Array.from(bmap.values());
             state.customExams = result.uploadedBanks;
             saveState();
+          }
+        }
+        if (liveRes.ok) {
+          const lvdata = await liveRes.json();
+          if (lvdata && typeof lvdata === 'object') {
+            const lvmap = new Map();
+            [...(state.liveSessions || []), ...Object.values(lvdata).filter(Boolean)].forEach(lv => { if (lv && lv.sessionId) lvmap.set(lv.sessionId, lv); });
+            result.liveSessions = Array.from(lvmap.values()).sort((a, b) => (b.lastActiveTs || 0) - (a.lastActiveTs || 0));
           }
         }
         updateSyncStatus('ok', 'Đồng bộ tự động Firebase • Kết nối trực tuyến');
@@ -2267,7 +2403,7 @@
     // 6. DASHBOARD RENDERING
     // =========================================================================
     function renderDashboard() {
-      document.getElementById('header-student-name').textContent = state.studentName;
+      document.getElementById('header-student-name').textContent = (state.studentLoggedIn && state.studentName) ? `${state.studentName} (${state.studentClass})` : 'Đăng nhập HS';
       document.getElementById('stat-exams-done').textContent = state.history.length;
       const avg = state.history.length > 0
         ? (state.history.reduce((acc, h) => acc + Number(h.score || 0), 0) / state.history.length).toFixed(2)
@@ -2774,13 +2910,49 @@
       activeExam.exitEvents.push({ ts: now, time: new Date().toLocaleTimeString('vi-VN'), reason });
       updateExitBadgeUI();
       logStudentAccess('Thoát màn hình làm bài', `${activeExam.title} — Lần thứ ${activeExam.exitCount} (${reason})`);
+      syncActiveExamLiveProgress('in_progress');
       showToast(`Cảnh báo: Ghi nhận rời màn hình làm bài (lần thứ ${activeExam.exitCount})!`, 'error');
     }
 
+    let pendingAfterStudentLogin = null;
+
+    function isStudentProperlyLoggedIn() {
+      const n = (state.studentName || '').trim();
+      const c = (state.studentClass || '').trim();
+      return !!(state.studentLoggedIn && n.length >= 2 && n !== 'Học sinh 9' && c.length >= 1);
+    }
+
+    function requireStudentLogin(onSuccessCallback) {
+      if (isStudentProperlyLoggedIn()) {
+        if (typeof onSuccessCallback === 'function') onSuccessCallback();
+        return true;
+      }
+      pendingAfterStudentLogin = onSuccessCallback || null;
+      const modalProfile = document.getElementById('modal-profile');
+      const nameIn = document.getElementById('input-student-name');
+      const clsIn = document.getElementById('input-student-class');
+      const banner = document.getElementById('profile-required-banner');
+      const errEl = document.getElementById('profile-login-error');
+      if (nameIn) nameIn.value = (state.studentName && state.studentName !== 'Học sinh 9') ? state.studentName : '';
+      if (clsIn) clsIn.value = state.studentClass || '';
+      if (banner) banner.classList.remove('hidden');
+      if (errEl) errEl.classList.add('hidden');
+      if (modalProfile) modalProfile.classList.remove('hidden');
+      if (nameIn) setTimeout(() => nameIn.focus(), 60);
+      return false;
+    }
+
     function launchExamSession(config) {
+      if (!isStudentProperlyLoggedIn()) {
+        requireStudentLogin(() => launchExamSession(config));
+        return;
+      }
       if (examTimerInterval) clearInterval(examTimerInterval);
       activeExam = {
         ...config,
+        sessionId: 'live_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        startedAt: new Date().toLocaleTimeString('vi-VN'),
+        lastLivePushTs: 0,
         currentIndex: 0,
         answers: {},
         checkedQuestions: {},
@@ -2793,6 +2965,7 @@
         deadlineText: config.deadlineText || '',
         submitted: false
       };
+      syncActiveExamLiveProgress('in_progress');
 
       document.getElementById('exam-setup-view').classList.add('hidden');
       document.getElementById('exam-result-view').classList.add('hidden');
@@ -2808,6 +2981,9 @@
         if (!activeExam || activeExam.submitted) return;
         activeExam.remainingSec--;
         updateTimerDisplay();
+        if (activeExam.remainingSec > 0 && activeExam.remainingSec % 15 === 0) {
+          syncActiveExamLiveProgress('in_progress');
+        }
         if (activeExam.remainingSec <= 0) {
           clearInterval(examTimerInterval);
           submitExam(true);
@@ -2831,6 +3007,7 @@
     }
 
     function renderExamPalette() {
+      if (activeExam && !activeExam.submitted) syncActiveExamLiveProgress();
       const pal = document.getElementById('question-palette');
       const answeredCount = activeExam.questions.filter(q => isAnswered(q)).length;
       document.getElementById('exam-runner-progress').textContent =
@@ -3093,6 +3270,7 @@
       state.history.unshift(localRecord);
       saveState();
       syncScoreToFirebase(record);
+      syncActiveExamLiveProgress('submitted', { score: record.score });
       logStudentAccess('Nộp bài kiểm tra', `${record.title} — Đạt ${record.score} điểm • Thoát MH: ${exitCount} lần${record.roomCode && record.roomCode !== '-' ? ' (Phòng ' + record.roomCode + ')' : ''}`);
 
       if (finalScore10 >= 8) {
@@ -3192,6 +3370,7 @@
     };
 
     window.backToPracticeSetup = function() {
+      if (activeExam && !activeExam.submitted) syncActiveExamLiveProgress('exited');
       if (examTimerInterval) clearInterval(examTimerInterval);
       activeExam = null;
       document.getElementById('exam-runner-view').classList.add('hidden');
@@ -3444,8 +3623,130 @@
     // =========================================================================
     // 11. TEACHER PORTAL (ROOMS, HTML RED-ANSWER PARSER, AUTO-SYNCED SCORES)
     // =========================================================================
+    let currentLiveFilter = 'all';
+    let teacherLivePollInterval = null;
+
+    function formatRemTime(sec) {
+      const sVal = Math.max(0, Number(sec || 0));
+      const m = Math.floor(sVal / 60);
+      const r = sVal % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function renderTeacherLiveMonitor(liveSessions) {
+      const now = Date.now();
+      const activeCutoff = 5 * 60 * 1000; // active within last 5 minutes
+      const normalized = (liveSessions || []).map(lv => {
+        const isOnline = lv.status === 'in_progress' && (now - (lv.lastActiveTs || 0) <= activeCutoff);
+        return { ...lv, isOnline };
+      });
+
+      const activeCount = normalized.filter(x => x.isOnline).length;
+      const submittedCount = normalized.filter(x => x.status === 'submitted').length;
+      const alertCount = normalized.filter(x => Number(x.exitCount || 0) > 0).length;
+
+      const kpiA = document.getElementById('live-kpi-active');
+      const kpiS = document.getElementById('live-kpi-submitted');
+      const kpiAl = document.getElementById('live-kpi-alerts');
+      const kpiT = document.getElementById('live-kpi-total');
+      if (kpiA) kpiA.textContent = activeCount;
+      if (kpiS) kpiS.textContent = submittedCount;
+      if (kpiAl) kpiAl.textContent = alertCount;
+      if (kpiT) kpiT.textContent = normalized.length;
+
+      const q = (document.getElementById('live-monitor-search')?.value || '').trim().toLowerCase();
+      const filtered = normalized.filter(lv => {
+        if (currentLiveFilter === 'in_progress' && !lv.isOnline) return false;
+        if (currentLiveFilter === 'submitted' && lv.status !== 'submitted') return false;
+        if (currentLiveFilter === 'alert' && Number(lv.exitCount || 0) === 0) return false;
+        if (q) {
+          const hay = `${lv.studentName || ''} ${lv.studentClass || ''} ${lv.roomCode || ''} ${lv.title || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbl = document.getElementById('teacher-live-monitor-table');
+      if (!tbl) return;
+      if (filtered.length === 0) {
+        tbl.innerHTML = '<div class="text-center py-6 text-xs sm:text-sm text-slate-500">Chưa có phiên làm bài nào khớp bộ lọc. Khi học sinh đăng nhập và bắt đầu làm bài, tiến độ từng em sẽ hiện trực tiếp tại đây.</div>';
+        return;
+      }
+
+      tbl.innerHTML = `
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 px-2.5">Học sinh & Lớp</th>
+              <th class="py-2 px-2.5">Đề / Phòng</th>
+              <th class="py-2 px-2.5">Trạng thái</th>
+              <th class="py-2 px-2.5">Tiến độ làm bài</th>
+              <th class="py-2 px-2.5 text-center">Còn lại</th>
+              <th class="py-2 px-2.5 text-center">Thoát MH</th>
+              <th class="py-2 px-2.5 text-right">Điểm / Cập nhật</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${filtered.slice(0, 60).map(lv => {
+              const total = Math.max(1, Number(lv.totalQuestions || 1));
+              const ans = Number(lv.answeredCount || 0);
+              const pct = Math.min(100, Math.round((ans / total) * 100));
+              const statusBadge = lv.isOnline
+                ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Đang thi</span>'
+                : lv.status === 'submitted'
+                  ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Đã nộp</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Tạm rời / Thoát</span>';
+              const exitCnt = Number(lv.exitCount || 0);
+              return `
+                <tr class="${lv.isOnline ? 'bg-emerald-50/30' : ''}">
+                  <td class="py-2.5 px-2.5">
+                    <div class="font-bold text-slate-900">${lv.studentName || 'Ẩn danh'}</div>
+                    <div class="text-[11px] text-slate-500">${lv.studentClass || '-'}</div>
+                  </td>
+                  <td class="py-2.5 px-2.5 max-w-[200px]">
+                    <div class="font-semibold text-slate-800 truncate">${lv.title || '-'}</div>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${lv.roomCode || 'Tự luyện'}</span>
+                  </td>
+                  <td class="py-2.5 px-2.5 whitespace-nowrap">${statusBadge}</td>
+                  <td class="py-2.5 px-2.5 min-w-[140px]">
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                      <span class="font-bold text-slate-700">${ans}/${total} câu (${pct}%)</span>
+                      <span class="text-slate-400">Câu ${lv.currentIndex || 1}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full ${lv.status === 'submitted' ? 'bg-blue-600' : 'bg-emerald-500'} transition-all" style="width:${pct}%"></div>
+                    </div>
+                  </td>
+                  <td class="py-2.5 px-2.5 text-center font-mono text-xs text-slate-700">${lv.status === 'submitted' ? 'Xong' : formatRemTime(lv.remainingSec)}</td>
+                  <td class="py-2.5 px-2.5 text-center">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${exitCnt === 0 ? 'bg-emerald-50 text-emerald-700' : exitCnt <= 2 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">${exitCnt} lần</span>
+                  </td>
+                  <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
+                    ${lv.score !== undefined && lv.score !== null ? `<div class="font-extrabold text-blue-700">${Number(lv.score).toFixed(2)} đ</div>` : '<div class="text-[11px] text-slate-400">Đang làm</div>'}
+                    <div class="text-[10px] text-slate-400">${lv.lastActiveTime || ''}</div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function startTeacherLivePolling() {
+      if (teacherLivePollInterval) clearInterval(teacherLivePollInterval);
+      teacherLivePollInterval = setInterval(() => {
+        const autoChk = document.getElementById('live-auto-refresh');
+        const tabEl = document.getElementById('tab-teacher');
+        if (state.teacherLoggedIn && autoChk && autoChk.checked && tabEl && !tabEl.classList.contains('hidden')) {
+          renderTeacherDashboard();
+        }
+      }, 8000);
+    }
+
     async function renderTeacherDashboard() {
-      const { scores, rooms, accessLogs } = await fetchFirebaseData();
+      const { scores, rooms, accessLogs, liveSessions } = await fetchFirebaseData();
+      renderTeacherLiveMonitor(liveSessions || []);
       renderTeacherUploadedExamsList();
       renderExamAnalyzer(currentAnalyzedExamId);
 
@@ -5250,28 +5551,58 @@
         showToast(state.voiceEnabled ? 'Đã bật giọng đọc & âm thanh' : 'Đã tắt âm thanh', 'info');
       });
 
-      // Profile Modal
+      // Student Login / Profile Modal
       const modalProfile = document.getElementById('modal-profile');
       document.getElementById('btn-student-profile').addEventListener('click', () => {
-        document.getElementById('input-student-name').value = state.studentName;
-        document.getElementById('input-student-class').value = state.studentClass;
+        pendingAfterStudentLogin = null;
+        document.getElementById('profile-required-banner').classList.add('hidden');
+        document.getElementById('profile-login-error').classList.add('hidden');
+        document.getElementById('input-student-name').value = (state.studentName && state.studentName !== 'Học sinh 9') ? state.studentName : '';
+        document.getElementById('input-student-class').value = state.studentClass || '';
         modalProfile.classList.remove('hidden');
       });
-      document.getElementById('close-profile-modal').addEventListener('click', () => modalProfile.classList.add('hidden'));
-      document.getElementById('save-profile-btn').addEventListener('click', () => {
-        const name = document.getElementById('input-student-name').value.trim();
-        const cls = document.getElementById('input-student-class').value.trim();
-        if (name) state.studentName = name;
-        if (cls) state.studentClass = cls;
-        saveState();
-        document.getElementById('header-student-name').textContent = state.studentName;
+      document.getElementById('close-profile-modal').addEventListener('click', () => {
+        pendingAfterStudentLogin = null;
         modalProfile.classList.add('hidden');
-        showToast('Đã cập nhật thông tin học sinh!');
+      });
+
+      const submitStudentLogin = () => {
+        const name = (document.getElementById('input-student-name').value || '').trim();
+        const cls = (document.getElementById('input-student-class').value || '').trim();
+        const errEl = document.getElementById('profile-login-error');
+        if (name.length < 2 || name === 'Học sinh 9') {
+          errEl.textContent = 'Vui lòng nhập đầy đủ Họ và tên thật của học sinh!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (cls.length < 1) {
+          errEl.textContent = 'Vui lòng nhập tên Lớp (VD: 9A1)!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        state.studentName = name;
+        state.studentClass = cls;
+        state.studentLoggedIn = true;
+        saveState();
+        document.getElementById('header-student-name').textContent = `${state.studentName} (${state.studentClass})`;
+        modalProfile.classList.add('hidden');
+        logStudentAccess('Đăng nhập học sinh', `${state.studentName} – Lớp ${state.studentClass}`);
+        showToast(`Xin chào ${state.studentName} (${state.studentClass})!`);
+        const nextAct = pendingAfterStudentLogin;
+        pendingAfterStudentLogin = null;
+        if (typeof nextAct === 'function') nextAct();
+      };
+
+      document.getElementById('save-profile-btn').addEventListener('click', submitStudentLogin);
+      document.getElementById('input-student-class').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitStudentLogin();
       });
 
       // Join Room Modal
       const modalRoom = document.getElementById('modal-room');
       const openRoomModal = () => {
+        if (!isStudentProperlyLoggedIn()) { requireStudentLogin(() => openRoomModal()); return; }
         document.getElementById('room-join-error').classList.add('hidden');
         document.getElementById('input-room-code').value = '';
         modalRoom.classList.remove('hidden');
@@ -5469,6 +5800,7 @@
           document.getElementById('teacher-login-box').classList.add('hidden');
           document.getElementById('teacher-dashboard').classList.remove('hidden');
           renderTeacherDashboard();
+          startTeacherLivePolling();
           showToast('Đăng nhập phân hệ Giáo viên thành công!');
         } else {
           showToast('Mã bảo mật không chính xác!', 'error');
@@ -5486,6 +5818,23 @@
       document.getElementById('btn-teacher-refresh').addEventListener('click', renderTeacherDashboard);
       document.getElementById('teacher-score-search').addEventListener('input', renderTeacherDashboard);
       document.getElementById('teacher-access-search').addEventListener('input', renderTeacherDashboard);
+      document.getElementById('live-monitor-search').addEventListener('input', renderTeacherDashboard);
+      document.getElementById('btn-live-refresh-now').addEventListener('click', () => {
+        renderTeacherDashboard();
+        showToast('Đã cập nhật trạng thái phòng thi từ Firebase!');
+      });
+      document.querySelectorAll('.live-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentLiveFilter = btn.dataset.liveFilter;
+          document.querySelectorAll('.live-filter-btn').forEach(b => {
+            const active = b.dataset.liveFilter === currentLiveFilter;
+            b.className = active
+              ? 'live-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white transition'
+              : 'live-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition';
+          });
+          renderTeacherDashboard();
+        });
+      });
 
       const roomSourceSel = document.getElementById('room-source');
       if (roomSourceSel) {
